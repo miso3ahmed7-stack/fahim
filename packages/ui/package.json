@@ -1,0 +1,1 @@
+{"name":"@fahim/ui","version":"0.1.0","private":true,"type":"module","exports":{".":"./src/index.ts","./theme.css":"./src/theme.css"},"dependencies":{"@fontsource-variable/alexandria":"^5.3.1","@fontsource/ibm-plex-sans":"^5.3.1","@fontsource/ibm-plex-sans-arabic":"^5.3.1","lucide-react":"^1.96.0","radix-ui":"^1.9.1"},"peerDependencies":{"react":"^19"}}

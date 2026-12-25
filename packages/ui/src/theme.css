@@ -1,0 +1,49 @@
+/* Design tokens. Every colour, font and corner in the product comes from here.
+   Teal leads, the pink highlighter means "understood", the red pen means "wrong". */
+@import '@fontsource-variable/alexandria';
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-page: light-dark(#ffffff, #0b1718);
+  --color-panel: light-dark(#eff5f4, #132729);
+  --color-line: light-dark(#cfdcda, #2b4447);
+  --color-ink: light-dark(#12211f, #e8f1f0);
+  --color-muted: light-dark(#4b625f, #a0b6b4);
+  --color-brand: light-dark(#0b4a4d, #0f5054);
+  --color-brand-strong: light-dark(#083a3d, #14646a);
+  --color-link: light-dark(#0b5f63, #84d2d2);
+  --color-marker: light-dark(#ffd3dc, #6b2f40);
+  --color-marker-strong: #ffb3c3;
+  --color-marker-ink: #2a1016;
+  --color-good: light-dark(#0b6b52, #74d3b2);
+  --color-bad: light-dark(#bf1f39, #ff8b9b);
+
+  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+  --font-display: 'Alexandria Variable', 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+  --radius-control: 10px;
+  --radius-panel: 14px;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.6;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.75;
+}
+
+@layer base {
+  html { color-scheme: light dark; -webkit-text-size-adjust: 100%; }
+  body { background: var(--color-page); color: var(--color-ink); font-family: var(--font-sans); font-size: var(--text-base); line-height: 1.75; overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 650; line-height: 1.35; text-wrap: balance; }
+  /* English terms inside Arabic sentences keep their own direction. */
+  bdi, strong, em { unicode-bidi: isolate; }
+  strong { font-weight: 600; }
+  mark { background: var(--color-marker); color: inherit; padding: 0 0.2em; }
+  button:not(:disabled), [role='tab'], label { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-marker-strong); outline-offset: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

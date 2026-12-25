@@ -1,0 +1,23 @@
+import { z } from 'zod';
+
+const port = z.coerce.number().int().min(1).max(65535);
+const Env = z.object({
+  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  API_PORT: port,
+  /** Hosts the browser may use to reach the API, such as localhost:5173. */
+  ALLOWED_HOSTS: z.string().default('').transform((v) => v.split(',').filter(Boolean)),
+  LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'silent']).default('info'),
+});
+
+export type Config = ReturnType<typeof readConfig>;
+
+/** Reads settings once, at start. A wrong or missing one stops the server and names it, without printing its value. */
+export function readConfig(env: Record<string, string | undefined>) {
+  const read = Env.safeParse(env);
+  if (!read.success) {
+    const names = [...new Set(read.error.issues.map((i) => i.path.join('.')))].join(', ');
+    throw new Error(`Missing or wrong settings: ${names}`);
+  }
+  const e = read.data;
+  return { databaseUrl: e.DATABASE_URL, port: e.API_PORT, allowedHosts: e.ALLOWED_HOSTS, logLevel: e.LOG_LEVEL };
+}

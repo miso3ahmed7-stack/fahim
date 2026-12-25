@@ -1,0 +1,11 @@
+{
+  "name": "fahim-desktop",
+  "productName": "Fahim",
+  "version": "0.1.1",
+  "description": "Fahim: understands a lecture and explains it",
+  "author": "Fahim",
+  "private": true,
+  "type": "module",
+  "main": "build/app/main.js",
+  "devDependencies": { "electron": "45.8.2", "electron-builder": "26.18.0", "esbuild": "*" }
+}

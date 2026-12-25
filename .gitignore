@@ -1,0 +1,20 @@
+node_modules/
+dist/
+coverage/
+*.log
+
+# Secrets and personal data never leave this computer
+.env
+.env.*
+!.env.example
+data/
+backups/
+uploads/
+*.pdf
+*.pptx
+*.docx
+
+# Desktop build output and downloaded parts
+apps/desktop/build/
+apps/desktop/vendor/
+apps/desktop/test-results/

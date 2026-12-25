@@ -1,0 +1,25 @@
+appId: app.fahim.desktop
+productName: Fahim
+directories: { output: dist, buildResources: assets }
+files: ['build/app/**', 'package.json']
+extraResources:
+  - { from: build/server, to: server }
+  - { from: build/web, to: web }
+  - { from: build/postgres, to: postgres }
+electronLanguages: [ar, en-US]
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+win:
+  target: { target: nsis, arch: x64 }
+  artifactName: Fahim-Setup-${version}.exe
+nsis:
+  oneClick: true
+  perMachine: false
+  shortcutName: فاهم
+  deleteAppDataOnUninstall: false
+linux: { target: dir, category: Education }
+npmRebuild: false
+publish: null
