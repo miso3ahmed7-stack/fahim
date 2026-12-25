@@ -15,8 +15,8 @@ export function homeFolder(env: Env = process.env, platform: string = process.pl
     const local = env.LOCALAPPDATA ?? path.win32.join(user, 'AppData', 'Local');
     return path.win32.join(isPlain(local) ? local : (env.ProgramData ?? 'C:\\ProgramData'), 'Fahim');
   }
-  if (platform === 'darwin') return path.join(user, 'Library', 'Application Support', 'Fahim');
-  return path.join(env.XDG_DATA_HOME ?? path.join(user, '.local', 'share'), 'fahim');
+  if (platform === 'darwin') return path.posix.join(user, 'Library', 'Application Support', 'Fahim');
+  return path.posix.join(env.XDG_DATA_HOME ?? path.posix.join(user, '.local', 'share'), 'fahim');
 }
 
 export const foldersIn = (home: string) => ({
