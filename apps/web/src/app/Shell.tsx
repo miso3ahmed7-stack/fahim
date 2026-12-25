@@ -34,7 +34,7 @@ export function Shell() {
         </div>
       </nav>
       <div className="flex min-w-0 flex-col pb-[calc(64px+env(safe-area-inset-bottom))] md:pb-0">
-        <p className="bg-marker px-4 py-1 text-center text-sm">نموذج للتصميم ببيانات تجريبية، مش للمذاكرة</p>
+        {/^\/(lectures\/sample|exam)/.test(pathname) && <p className="bg-marker px-4 py-1 text-center text-sm">نموذج للتصميم ببيانات تجريبية، مش للمذاكرة</p>}
         <main id="main" tabIndex={-1} className="flex-1 outline-none">
           <Outlet />
         </main>

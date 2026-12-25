@@ -20,7 +20,7 @@
     "desktop": "cd apps/desktop && node build.mjs && electron build/app/main.js",
     "desktop:windows": "cd apps/desktop && node vendor.mjs && node build.mjs win32 && electron-builder --win",
     "test": "vitest run",
-    "typecheck": "tsc -p apps/api && tsc -p apps/web && tsc -p packages/ui && tsc -p packages/local-runtime && tsc -p apps/desktop",
+    "typecheck": "tsc -p apps/api && tsc -p apps/web && tsc -p packages/ui && tsc -p packages/ingestion && tsc -p packages/storage && tsc -p packages/database && tsc -p packages/local-runtime && tsc -p apps/desktop",
     "lint": "eslint .",
     "check": "npm run lint && npm run typecheck && npm test"
   },
@@ -32,6 +32,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",

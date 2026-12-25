@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['apps/desktop/**', 'packages/local-runtime/**', 'package-lock.json', '.github/workflows/windows.yml']
+    paths: ['apps/desktop/**', 'packages/**', 'apps/api/**', 'apps/web/**', 'package-lock.json', '.github/workflows/windows.yml']
 permissions:
   contents: read
 concurrency:
@@ -13,7 +13,7 @@ concurrency:
 jobs:
   installer:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:

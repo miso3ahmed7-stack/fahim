@@ -2,8 +2,9 @@
 // The desktop app starts this file, and so does `npm start`. Both open the same address over the same data.
 import path from 'node:path';
 import { announce, findRunning, foldersIn, freePort, homeFolder, loadSettings, startDatabase, withdraw } from '@fahim/local-runtime';
+import { connect, prepare } from '@fahim/database';
+import { folderStorage } from '@fahim/storage';
 import { buildApp } from './app.ts';
-import { connect } from './database.ts';
 
 type Report = { type: 'ready'; url: string } | { type: 'failed'; message: string };
 /** Electron gives a started process a parentPort; plain Node does not. */
@@ -27,6 +28,7 @@ async function start() {
   const database = connect(local.address, (error) => app.log.warn({ reason: error.message }, 'database problem'));
   const app = buildApp({
     database,
+    library: { db: database.db, storage: folderStorage(folders.files) },
     webFolder: process.env.FAHIM_WEB ?? path.resolve(import.meta.dirname, '../../web/dist'),
     logger: { level: 'info', file: path.join(folders.logs, 'server.log') },
   });
@@ -37,6 +39,7 @@ async function start() {
     await local.stop();
   };
   try {
+    await prepare(database, process.env.FAHIM_MIGRATIONS);
     const url = await app.listen({ host: '127.0.0.1', port: await freePort(settings.apiPort) });
     const open = url.replace('127.0.0.1', 'localhost');
     await announce(folders, { api: url, ui: open });

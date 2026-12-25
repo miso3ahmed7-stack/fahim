@@ -28,7 +28,7 @@ const addresses = phone ? homeAddresses() : [];
 const allowed = ['localhost', '127.0.0.1', ...addresses].map((a) => `${a}:${WEB_PORT}`);
 
 // The password goes to the API alone.
-const api = { ...process.env, DATABASE_URL: `postgresql://${user}:${password}@${host}:${port}/${name}`, API_PORT: settings.apiPort, ALLOWED_HOSTS: allowed.join() };
+const api = { ...process.env, DATABASE_URL: `postgresql://${user}:${password}@${host}:${port}/${name}`, API_PORT: settings.apiPort, FILES_FOLDER: folders.files, ALLOWED_HOSTS: allowed.join() };
 const web = { ...process.env, API_PORT: settings.apiPort, WEB_PORT, WEB_HOST: phone ? '0.0.0.0' : '127.0.0.1' };
 const envFile = path.join(ROOT, '.env');
 const children = [

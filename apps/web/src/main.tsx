@@ -1,3 +1,4 @@
+import './app/zod.ts'; // first, because it changes how every later file's checks are built
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';

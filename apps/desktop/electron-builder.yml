@@ -4,6 +4,9 @@ directories: { output: dist, buildResources: assets }
 files: ['build/app/**', 'package.json']
 extraResources:
   - { from: build/server, to: server }
+  # The builder leaves out any folder with this name unless it is asked for by itself.
+  - { from: build/server/node_modules, to: server/node_modules }
+  - { from: build/migrations, to: migrations }
   - { from: build/web, to: web }
   - { from: build/postgres, to: postgres }
 electronLanguages: [ar, en-US]

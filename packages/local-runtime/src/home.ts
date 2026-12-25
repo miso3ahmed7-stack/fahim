@@ -22,6 +22,7 @@ export function homeFolder(env: Env = process.env, platform: string = process.pl
 export const foldersIn = (home: string) => ({
   home,
   database: path.join(home, 'database'),
+  files: path.join(home, 'files'),
   logs: path.join(home, 'logs'),
   settings: path.join(home, 'settings.json'),
   session: path.join(home, 'running.json'),

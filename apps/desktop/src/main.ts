@@ -24,7 +24,7 @@ function startServer(): Promise<string> {
     const child = utilityProcess.fork(path.join(resources, 'server', 'local.js'), [], {
       serviceName: 'Fahim server',
       stdio: 'ignore',
-      env: { ...process.env, FAHIM_WEB: path.join(resources, 'web'), FAHIM_POSTGRES: path.join(resources, 'postgres') },
+      env: { ...process.env, FAHIM_WEB: path.join(resources, 'web'), FAHIM_MIGRATIONS: path.join(resources, 'migrations'), FAHIM_POSTGRES: path.join(resources, 'postgres') },
     });
     server = child;
     const timer = setTimeout(() => fail(TEXT.slow), START_LIMIT);
@@ -112,6 +112,7 @@ else {
   app.on('window-all-closed', () => app.quit());
   void app.whenReady().then(() => {
     Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null);
+    session.defaultSession.setSpellCheckerEnabled(false); // it would download word lists from Google
     session.defaultSession.setPermissionRequestHandler((_contents, _permission, answer) => answer(false));
     window = new BrowserWindow({
       width: 1280,
@@ -120,7 +121,6 @@ else {
       minHeight: 560,
       backgroundColor: '#0b4a4d',
       icon: path.join(import.meta.dirname, 'icon.png'),
-      // The spelling checker would download word lists from Google.
       webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
     });
     window.on('closed', () => (window = null));

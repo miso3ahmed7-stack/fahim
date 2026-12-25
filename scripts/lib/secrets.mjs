@@ -11,8 +11,8 @@ const SECRETS = [
 export function problems(file, text) {
   const found = [];
   if (/(^|\/)\.env(\.(?!example$)[^/]*)?$/.test(file)) found.push('it is a settings file with secrets');
-  if (/^fahim\/(data|backups|uploads)\//.test(file)) found.push('it is personal data');
-  if (/^fahim\/.*\.(pdf|pptx?|docx?|dump)$/i.test(file)) found.push('it is a lecture or a backup');
+  if (/^(data|backups|uploads)\//.test(file)) found.push('it is personal data');
+  if (/\.(pdf|pptx?|docx?|dump)$/i.test(file)) found.push('it is a lecture or a backup');
   for (const [name, pattern] of SECRETS) if (pattern.test(text)) found.push(`it contains ${name}`);
   return found;
 }

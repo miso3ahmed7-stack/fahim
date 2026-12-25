@@ -4,6 +4,7 @@ import { DesignPage } from '../features/design/DesignPage.tsx';
 import { ExamPage } from '../features/exam/ExamPage.tsx';
 import { HomePage } from '../features/home/HomePage.tsx';
 import { LecturePage } from '../features/lecture/LecturePage.tsx';
+import { ReaderPage } from '../features/reader/ReaderPage.tsx';
 import { StatusPage } from '../features/status/StatusPage.tsx';
 import { UploadPage } from '../features/upload/UploadPage.tsx';
 import { Shell } from './Shell.tsx';
@@ -28,7 +29,8 @@ export const router = createRouter([
     errorElement: <Crashed />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'lectures/:id/:tab?', element: <LecturePage /> },
+      { path: 'lectures/sample/:tab?', element: <LecturePage /> },
+      { path: 'lectures/:id', element: <ReaderPage /> },
       { path: 'exam', element: <ExamPage /> },
       { path: 'upload', element: <UploadPage /> },
       { path: 'design', element: <DesignPage /> },

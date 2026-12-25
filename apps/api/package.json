@@ -6,7 +6,9 @@
   "dependencies": {
     "@fahim/contracts": "*",
     "@fahim/local-runtime": "*",
+    "@fastify/multipart": "^10.1.10",
     "@fastify/static": "^11.0.0",
+    "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.10",
     "pg": "^8.23.1",
     "zod": "^4.6.7"

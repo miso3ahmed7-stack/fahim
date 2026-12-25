@@ -37,9 +37,13 @@ npm run dev
 - `apps/api`: السيرفر (Fastify). `local.ts` بيشغّل كل حاجة على الجهاز، و`main.ts` بيشغّل السيرفر لوحده.
 - `apps/desktop`: نافذة Electron. مفيهاش أي خاصية من خصائص المنتج.
 - `packages/local-runtime`: الداتابيز والإعدادات ومكان البيانات على الجهاز.
+- `packages/ingestion`: بيقرا الملف لسطور مرقمة وصورة لكل صفحة. صور PowerPoint وWord محتاجة Office أو LibreOffice على الجهاز.
+- `packages/database`: الجداول وتغييراتها. `packages/storage`: مكان الملفات.
 - `packages/ui`: الـDesign System. الألوان والخطوط في `theme.css`، والمعاينة على `/design`.
 - `packages/contracts`: أشكال البيانات المشتركة بين السيرفر والواجهة.
 
-الشاشات دلوقتي نماذج على بيانات تجريبية من `apps/web/src/samples`.
+رفع المحاضرات وقرايتها شغالين بجد. الشرح والحوار والامتحانات لسه نماذج على بيانات تجريبية من `apps/web/src/samples`.
+
+تعديل شكل الجداول: غيّر `packages/database/src/schema.ts`، وبعدها `npx drizzle-kit generate` من جوه `packages/database`.
 
 المستودع ده Public: المفاتيح والمحاضرات والبيانات ممنوع تترفع، وفيه فحص بيوقف أي commit فيه حاجة منهم.

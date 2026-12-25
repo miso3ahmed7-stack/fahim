@@ -2,7 +2,12 @@ import { randomUUID } from 'node:crypto';
 import serveFiles from '@fastify/static';
 import Fastify, { type FastifyServerOptions } from 'fastify';
 import type { ErrorResponse, HealthResponse } from '@fahim/contracts';
-import type { Database } from './database.ts';
+import type { Db } from '@fahim/database';
+import type { Storage } from '@fahim/storage';
+import { ZodError } from 'zod';
+import { Refused } from './errors.ts';
+import { createReader } from './library/reader.ts';
+import { libraryRoutes } from './library/routes.ts';
 
 const INTERNAL = { code: 'internal', message: 'حصلت مشكلة عندنا. جرّب تاني.' };
 const BAD_REQUEST = { code: 'bad_request', message: 'الطلب ناقص أو مش مفهوم.' };
@@ -19,7 +24,9 @@ const PAGE_HEADERS = {
 };
 
 export interface AppOptions {
-  database: Database;
+  database: { isUp(): Promise<boolean> };
+  /** Lectures and subjects. Left out by tests that do not need them. */
+  library?: { db: Db; storage: Storage };
   /** Other hosts, beside localhost on the API's own port, that may show the app. */
   allowedHosts?: string[];
   /** The built web app. Left out in development, where Vite serves it. */
@@ -28,7 +35,7 @@ export interface AppOptions {
 }
 
 /** Builds the server without starting it, so tests can use it directly. */
-export function buildApp({ database, allowedHosts = [], webFolder, logger = false }: AppOptions) {
+export function buildApp({ database, library, allowedHosts = [], webFolder, logger = false }: AppOptions) {
   const app = Fastify({ logger, genReqId: () => randomUUID() });
 
   const failure = (status: number, requestId: string): ErrorResponse => {
@@ -36,6 +43,8 @@ export function buildApp({ database, allowedHosts = [], webFolder, logger = fals
     return { error: { ...known, requestId } };
   };
   app.setErrorHandler((error: Error & { statusCode?: number }, request, reply) => {
+    if (error instanceof Refused) return reply.code(error.statusCode).send({ error: { code: error.code, message: error.message, requestId: request.id } } satisfies ErrorResponse);
+    if (error instanceof ZodError) return reply.code(400).send(failure(400, request.id));
     const status = error.statusCode && error.statusCode >= 400 && error.statusCode < 500 ? error.statusCode : 500;
     if (status === 500) request.log.error(error); // details go to the log, never to the browser
     return reply.code(status).send(failure(status, request.id));
@@ -55,6 +64,13 @@ export function buildApp({ database, allowedHosts = [], webFolder, logger = fals
     if (!up) reply.code(503);
     return { app: 'fahim', status: up ? 'ok' : 'degraded', database: up ? 'up' : 'down', aiProvider: 'mock' };
   });
+
+  if (library) {
+    const reader = createReader(library.db, library.storage, app.log);
+    libraryRoutes(app, library.db, library.storage, reader);
+    app.addHook('onReady', () => reader.resume());
+    app.addHook('onClose', () => reader.stop());
+  }
 
   if (webFolder) void app.register(serveFiles, { root: webFolder, setHeaders: (reply) => void reply.headers(PAGE_HEADERS) });
   app.setNotFoundHandler((request, reply) => {

@@ -1,4 +1,4 @@
-import { Button, Notice, Tabs } from '@fahim/ui';
+import { Button, Tabs } from '@fahim/ui';
 import { ClipboardCheck } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { PAGE } from '../../app/Shell.tsx';
@@ -10,11 +10,10 @@ import { KnowledgeTab } from './KnowledgeTab.tsx';
 import { ListenTab } from './ListenTab.tsx';
 
 export function LecturePage() {
-  const { id, tab = 'explain' } = useParams();
+  const { tab = 'explain' } = useParams();
   const navigate = useNavigate();
-  const lecture = id === sampleLecture.id ? sampleLecture : null;
-  useTitle(lecture?.title ?? 'محاضرة');
-  if (!lecture) return <Notice title="المحاضرة دي مش موجودة" action={<Button asChild><Link to="/">الرئيسية</Link></Button>}>ممكن تكون اتمسحت.</Notice>;
+  const lecture = sampleLecture;
+  useTitle(lecture.title);
 
   const tabs = [
     { id: 'explain', label: 'الشرح', content: <ExplainTab lecture={lecture} /> },

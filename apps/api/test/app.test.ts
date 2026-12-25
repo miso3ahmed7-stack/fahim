@@ -6,7 +6,7 @@ import { ErrorResponse, HealthResponse } from '@fahim/contracts';
 import { buildApp } from '../src/app.ts';
 import { readConfig } from '../src/config.ts';
 
-const database = (up: boolean) => ({ isUp: async () => up, close: async () => {} });
+const database = (up: boolean) => ({ isUp: async () => up});
 const health = { url: '/api/v1/health', headers: { host: 'localhost:4000' } };
 
 test('health is ok while the database answers', async () => {
@@ -25,7 +25,7 @@ test('an unknown address answers in the shared error shape', async () => {
   expect(ErrorResponse.parse(res.json()).error.code).toBe('not_found');
 });
 test('an unexpected failure does not leak its details', async () => {
-  const app = buildApp({ database: { isUp: () => Promise.reject(new Error('secret detail')), close: async () => {} } });
+  const app = buildApp({ database: { isUp: () => Promise.reject(new Error('secret detail'))} });
   const res = await app.inject(health);
   expect(res.statusCode).toBe(500);
   expect(res.body).not.toContain('secret detail');
@@ -51,7 +51,7 @@ test('the built web app is served, and its own addresses open it', async () => {
   expect((await get('/api/v1/nothing')).statusCode).toBe(404);
 });
 test('settings are checked, and a bad value is named but not printed', () => {
-  const env = { DATABASE_URL: 'postgresql://u:secret@127.0.0.1:5433/d', API_PORT: '4000', ALLOWED_HOSTS: 'localhost:5173' };
+  const env = { DATABASE_URL: 'postgresql://u:secret@127.0.0.1:5433/d', API_PORT: '4000', FILES_FOLDER: '/files', ALLOWED_HOSTS: 'localhost:5173' };
   expect(readConfig(env)).toMatchObject({ port: 4000, allowedHosts: ['localhost:5173'] });
   expect(() => readConfig({ ...env, DATABASE_URL: 'secret' })).toThrow(/DATABASE_URL$/);
 });

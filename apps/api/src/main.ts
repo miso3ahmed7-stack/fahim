@@ -1,12 +1,14 @@
 // Runs the API alone, with every setting given from outside. Development uses it now, and a cloud server can later.
 import { buildApp } from './app.ts';
 import { readConfig } from './config.ts';
-import { connect } from './database.ts';
+import { connect, prepare } from '@fahim/database';
+import { folderStorage } from '@fahim/storage';
 
 try {
   const config = readConfig(process.env);
-  const database = connect({ connectionString: config.databaseUrl }, (error) => app.log.warn({ reason: error.message }, 'database problem'));
-  const app = buildApp({ database, allowedHosts: config.allowedHosts, logger: { level: config.logLevel } });
+  const database = connect({ connectionString: config.databaseUrl }, (error) => console.error(`Database problem: ${error.message}`));
+  await prepare(database);
+  const app = buildApp({ database, library: { db: database.db, storage: folderStorage(config.filesFolder) }, allowedHosts: config.allowedHosts, logger: { level: config.logLevel } });
   await app.listen({ host: '127.0.0.1', port: config.port });
 
   const stop = async () => {

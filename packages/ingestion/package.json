@@ -1,0 +1,1 @@
+{"name":"@fahim/ingestion","version":"0.1.0","private":true,"type":"module","exports":"./src/index.ts","dependencies":{"@embedpdf/pdfium":"^2.15.1","@xmldom/xmldom":"^0.9.12","fflate":"^0.8.4","sharp":"^0.35.6"}}
