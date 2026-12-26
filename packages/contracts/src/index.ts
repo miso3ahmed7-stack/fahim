@@ -132,10 +132,22 @@ export const ExamResult = z.object({
 export type ExamResult = z.infer<typeof ExamResult>;
 
 /** Whether a key is saved, and its last letters. The key itself never leaves the server. */
-export const Settings = z.object({ provider: z.enum(['claude', 'gemini']), claudeModel: z.enum(['claude-opus-5-6', 'claude-sonnet-5-6']), claudeKey: z.string().nullable(), geminiKey: z.string().nullable(), ready: z.boolean() });
+export const LocalAi = z.object({
+  state: z.enum(['missing', 'downloading', 'ready']),
+  model: z.string(),
+  done: z.number(),
+  total: z.number(),
+  problem: z.enum(['offline', 'space', 'damaged', 'driver', 'internal']).nullable(),
+  computer: z.object({ gpu: z.object({ name: z.string(), vramGb: z.number(), driverOk: z.boolean() }).nullable(), ramGb: z.number(), freeBytes: z.number() }),
+  speed: z.number(),
+});
+export type LocalAi = z.infer<typeof LocalAi>;
+/** The AI on this computer is the default. The others are only used when the student chooses them. */
+export const Settings = z.object({ provider: z.enum(['local', 'claude', 'gemini']), claudeModel: z.enum(['claude-opus-5-6', 'claude-sonnet-5-6']), claudeKey: z.string().nullable(), geminiKey: z.string().nullable(), ready: z.boolean() });
 export type Settings = z.infer<typeof Settings>;
 /** An empty key removes the saved one. */
 export const SettingsChange = z.object({ provider: Settings.shape.provider, claudeModel: Settings.shape.claudeModel, claudeKey: z.string().trim().max(300), geminiKey: z.string().trim().max(300) }).partial();
 export type SettingsChange = z.infer<typeof SettingsChange>;
-/** Dollars, or null when the chosen provider has a free plan. */
-export const Estimate = z.object({ cost: z.number().nullable() });
+/** Dollars, or null when the chosen provider has a free plan. Minutes are only known for the AI on this computer. */
+export const Estimate = z.object({ cost: z.number().nullable(), minutes: z.number().nullable() });
+export type Estimate = z.infer<typeof Estimate>;

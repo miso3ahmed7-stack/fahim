@@ -28,7 +28,7 @@ export function claude(apiKey: string, model: ClaudeModel, baseURL?: string): Ai
           model,
           max_tokens: 64000,
           system,
-          messages: [{ role: 'user', content: request.prompt.map((p) => ('text' in p ? { type: 'text' as const, text: p.text } : { type: 'image' as const, source: { type: 'base64' as const, media_type: 'image/webp' as const, data: p.image.toString('base64') } })) }],
+          messages: [{ role: 'user', content: request.prompt.map((p) => ('text' in p ? { type: 'text' as const, text: p.text } : { type: 'image' as const, source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data: p.image.toString('base64') } })) }],
           output_config: { effort: request.effort ?? 'medium', format: { type: 'json_schema', schema: betaZodOutputFormat(request.schema).schema } },
           // A medical slide can be declined by mistake. Another Claude model then answers the same request.
           betas: ['server-side-fallback-2026-07-01'],
@@ -49,6 +49,7 @@ export function claude(apiKey: string, model: ClaudeModel, baseURL?: string): Ai
   }
   return {
     parallel: 4,
+    slidesAtOnce: 8,
     ask: (request, signal) => twice(() => askOnce(request, signal)).catch(explain),
     check: () => client.models.retrieve(model).then(() => {}, explain),
   };

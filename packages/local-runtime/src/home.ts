@@ -26,6 +26,8 @@ export const foldersIn = (home: string) => ({
   logs: path.join(home, 'logs'),
   settings: path.join(home, 'settings.json'),
   session: path.join(home, 'running.json'),
+  /** The local model and the program that runs it, about 16 GB. */
+  localAi: path.join(home, 'ai'),
   /** AI choices and keys. */
   ai: path.join(home, 'ai.json'),
 });

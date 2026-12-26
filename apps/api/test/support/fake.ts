@@ -1,4 +1,4 @@
-// A stand-in for the AI, used by the tests and by `AI_PROVIDER=mock`. It costs nothing, needs no internet, and says it is not real.
+// A stand-in for the AI, for the tests only. It is never part of the app.
 import type { Ai, AiRequest } from '@fahim/ai';
 import { toWav, type Voice } from '@fahim/voice';
 
@@ -33,6 +33,7 @@ function answer(request: AiRequest<unknown>): unknown {
 
 export const fakeAi: Ai = {
   parallel: 2,
+  slidesAtOnce: 8,
   async ask(request, signal) {
     await new Promise((resolve) => setTimeout(resolve, Number(process.env.FAKE_AI_DELAY ?? 5)));
     signal?.throwIfAborted();

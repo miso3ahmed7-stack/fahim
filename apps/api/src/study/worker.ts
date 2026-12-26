@@ -11,7 +11,6 @@ import { pictureKey, type Log } from '../library/reader.ts';
 import type { SettingsFile } from '../settings/settings.ts';
 import { knowledgeOf, savedSteps, savePlan, savePoints, saveSeen, saveStep, slidesOf } from './map.ts';
 
-const SLIDES_AT_ONCE = 8;
 export const clipKey = (lectureId: string, sectionId: string, clip: number) => `${lectureId}/audio/${sectionId}-${clip}.wav`;
 
 interface Job {
@@ -73,14 +72,14 @@ export function createWorker(db: Db, storage: Storage, settings: SettingsFile, l
         const title = await titleOf(lectureId);
         const steps = await savedSteps(db, lectureId);
         let { slides, rowOf } = await slidesOf(db, lectureId);
-        const groups = Array.from({ length: Math.ceil(slides.length / SLIDES_AT_ONCE) }, (_, i) => slides.slice(i * SLIDES_AT_ONCE, (i + 1) * SLIDES_AT_ONCE));
+        const groups = Array.from({ length: Math.ceil(slides.length / ai.slidesAtOnce) }, (_, i) => slides.slice(i * ai.slidesAtOnce, (i + 1) * ai.slidesAtOnce));
         let finished = 0;
         let total = groups.length + 1 + Math.ceil(slides.length / 5);
         await job.progress('بيبص على السلايدات والرسومات', 0, total);
 
         if (!steps.has('plan')) {
-          const seen = await pool(groups, ai.parallel, async (group, i) => {
-            const key = `see-${i}`;
+          const seen = await pool(groups, ai.parallel, async (group) => {
+            const key = `see-${group[0]?.number}-${group.at(-1)?.number}`;
             const saved = steps.get(key) as SeenSlides | undefined;
             if (saved) { finished++; return saved; }
             const withPictures = await Promise.all(group.map(async (s) => ({ number: s.number, lines: s.lines.filter((l) => l.origin !== 'figure'), picture: s.hasPicture ? await forAi(storage.localPath(pictureKey(lectureId, s.number, 'large'))) : null })));

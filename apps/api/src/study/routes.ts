@@ -21,6 +21,7 @@ const PROBLEMS: Record<string, string> = {
   credit: 'الرصيد أو الحد المجاني خلص.',
   busy: 'خدمة الـAI مشغولة. جرّب كمان شوية.',
   offline: 'مفيش نت، أو الخدمة مش بترد.',
+  local: 'الموديل المحلي وقف. اقفل فاهم وافتحه، وجرّب تاني.',
 };
 
 export function studyRoutes(app: FastifyInstance, db: Db, storage: Storage, settings: SettingsFile, worker: Worker) {
@@ -46,7 +47,7 @@ export function studyRoutes(app: FastifyInstance, db: Db, storage: Storage, sett
   app.get('/api/v1/lectures/:id/analysis/estimate', async (request) => {
     const { slides } = await slidesOf(db, await lectureId(request.params));
     const lines = slides.flatMap((s) => s.lines);
-    return { cost: await settings.estimate({ slides: slides.length, pictures: slides.filter((s) => s.hasPicture).length, letters: lines.reduce((n, l) => n + l.text.length + 8, 0), lines: lines.length }) };
+    return settings.estimate({ slides: slides.length, pictures: slides.filter((s) => s.hasPicture).length, letters: lines.reduce((n, l) => n + l.text.length + 8, 0), lines: lines.length });
   });
   app.post('/api/v1/lectures/:id/analysis', async (request, reply) => {
     const lecture = await store.lecture(Id.parse(request.params).id);

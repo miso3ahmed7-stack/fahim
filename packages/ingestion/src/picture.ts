@@ -17,4 +17,4 @@ export const fromPhoto = (file: string) =>
     throw new Unreadable('damaged');
   });
 /** A saved page at the size an AI needs to read its smallest labels, and no larger, because pixels are paid for. */
-export const forAi = (file: string) => sharp(file).resize({ width: 1280, height: 1280, fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+export const forAi = (file: string) => sharp(file).resize({ width: 1280, height: 1280, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer(); // the one format every provider reads

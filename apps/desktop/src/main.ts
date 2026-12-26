@@ -4,7 +4,7 @@ import path from 'node:path';
 import { app, BrowserWindow, dialog, Menu, session, shell, utilityProcess, type UtilityProcess } from 'electron';
 
 const START_LIMIT = 90_000; // the first run creates the database
-const STOP_LIMIT = 12_000;
+const STOP_LIMIT = 20_000;
 const TEXT = {
   title: 'فاهم مقدرش يفتح',
   slow: 'السيرفر اتأخر في الرد.',

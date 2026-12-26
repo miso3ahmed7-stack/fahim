@@ -8,7 +8,7 @@ import { foldersIn, loadSettings, startDatabase, type LocalDatabase } from '@fah
 import { folderStorage } from '@fahim/storage';
 import { writePdf, writePptx } from '../../../packages/ingestion/test/samples.ts';
 import { buildApp } from '../src/app.ts';
-import { settingsFile } from '../src/settings/settings.ts';
+import { testSettings } from './support/settings.ts';
 
 const home = mkdtempSync(path.join(tmpdir(), 'fahim-api-'));
 const file = (name: string) => path.join(home, name);
@@ -19,7 +19,7 @@ describe.skipIf(process.getuid?.() === 0)('lectures, over the real database', ()
   let local: LocalDatabase;
   let database: Database;
   let app: ReturnType<typeof buildApp>;
-  const start = () => buildApp({ database, library: { db: database.db, storage: folderStorage(file('files')), settings: settingsFile(file('ai.json'), true) } });
+  const start = () => buildApp({ database, library: { db: database.db, storage: folderStorage(file('files')), settings: testSettings(file('ai.json')) } });
 
   beforeAll(async () => {
     const folders = foldersIn(home);
@@ -161,9 +161,11 @@ describe.skipIf(process.getuid?.() === 0)('lectures, over the real database', ()
     expect((await app.inject({ method: 'DELETE', url, headers })).statusCode).toBe(204);
   }, 60_000);
   test('keys are never sent back', async () => {
-    writeFileSync(file('ai.json'), JSON.stringify({ claudeKey: 'sk-test-abcdWXYZ' }));
+    expect(Settings.parse((await get('/settings')).json())).toMatchObject({ provider: 'local', ready: true });
+    writeFileSync(file('ai.json'), JSON.stringify({ provider: 'gemini', claudeKey: 'sk-test-abcdWXYZ' }));
     const shown = await get('/settings');
-    expect(Settings.parse(shown.json())).toMatchObject({ claudeKey: '…WXYZ', geminiKey: null });
+    // Gemini has no key, so the AI on this computer answers.
+    expect(Settings.parse(shown.json())).toMatchObject({ provider: 'local', claudeKey: '…WXYZ', geminiKey: null });
     expect(shown.body).not.toContain('abcd');
   });
   test("another user's lecture looks as if it does not exist", async () => {

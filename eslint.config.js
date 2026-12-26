@@ -10,7 +10,7 @@ export default ts.config(
   { ignores: ['**/dist/**', '**/node_modules/**', 'apps/desktop/{build,vendor,dist,test-results}/**'] },
   js.configs.recommended,
   ...ts.configs.strict,
-  { files: ['scripts/**', 'apps/api/**', 'apps/desktop/**', 'packages/{local-runtime,ingestion,storage,database,ai,voice,engines}/**', '*.js', '*.ts'], languageOptions: { globals: globals.node } },
+  { files: ['scripts/**', 'apps/api/**', 'apps/desktop/**', 'packages/{local-runtime,ingestion,storage,database,ai,local-ai,voice,engines}/**', '*.js', '*.ts'], languageOptions: { globals: globals.node } },
   { files: ['apps/web/**', 'packages/ui/**'], languageOptions: { globals: globals.browser }, ...hooks.configs.flat.recommended },
   { files: ['**/test/**'], rules: { '@typescript-eslint/no-explicit-any': 'off' } },
   // Engines meet in the knowledge map. One of them reading another's file would tie them together.

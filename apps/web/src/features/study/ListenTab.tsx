@@ -157,7 +157,7 @@ function DevicePlayer({ section, onRecord }: { section: Section; onRecord: () =>
   return (
     <>
       <div className="mb-6 rounded-panel bg-panel px-5 py-4">
-        <p>{voice === null ? 'جهازك مفيهوش صوت عربي، فالحوار مكتوب بس.' : 'ده صوت الجهاز، وهو آلي.'} عشان تسمعه بصوتين طبيعيين، <Link to="/settings" className="text-link underline">ضيف مفتاح Gemini المجاني</Link>، وبعدها <button onClick={onRecord} className="text-link underline">سجّل الحوار</button>.</p>
+        <p>{voice === null ? 'جهازك مفيهوش صوت عربي، فالحوار مكتوب بس.' : 'ده صوت الجهاز، وهو آلي.'} الصوت المصري الطبيعي على جهازك لسه جاي. لو ضفت مفتاح Gemini من <Link to="/settings" className="text-link underline">الإعدادات</Link>، تقدر <button onClick={onRecord} className="text-link underline">تسجّل الحوار بيه</button>.</p>
       </div>
       <Words section={section} current={playing ? turn : -1} onChoose={(t) => { go(t); setPlaying(Boolean(voice)); }} />
       {voice && <Bar playing={playing} onToggle={() => setPlaying(!playing)} onBack={() => go(turn - 1)} onNext={() => go(turn + 1)} speed={rate} onSpeed={() => setSpeed((speed + 1) % SPEEDS.length)}>{turn + 1} / {section.turns.length}</Bar>}

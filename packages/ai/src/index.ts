@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 
-export type Part = { text: string } | { image: Buffer };
+export type Part = { text: string } | { /** A JPEG. */ image: Buffer };
 export interface AiRequest<T> {
   /** Who the model is and how it writes. The same for every request, so it is paid for once. */
   system: string;
@@ -16,10 +16,12 @@ export interface Usage { model: string; input: number; cached: number; output: n
 export interface Ai {
   /** How many requests may run together. */
   readonly parallel: number;
+  /** How many slides it can look at together without missing details. */
+  readonly slidesAtOnce: number;
   ask<T>(request: AiRequest<T>, signal?: AbortSignal): Promise<{ data: T; usage: Usage }>;
 }
 
-export type AiProblem = 'key' | 'credit' | 'busy' | 'offline' | 'refused' | 'invalid';
+export type AiProblem = 'key' | 'credit' | 'busy' | 'offline' | 'refused' | 'invalid' | 'local';
 export class AiError extends Error {
   readonly problem: AiProblem;
   constructor(problem: AiProblem, detail = '') {

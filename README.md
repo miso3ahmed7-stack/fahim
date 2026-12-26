@@ -38,7 +38,7 @@ npm run dev
 - `apps/desktop`: نافذة Electron. مفيهاش أي خاصية من خصائص المنتج.
 - `packages/local-runtime`: الداتابيز والإعدادات ومكان البيانات على الجهاز.
 - `packages/ingestion`: بيقرا الملف لسطور مرقمة وصورة لكل صفحة. صور PowerPoint وWord محتاجة Office أو LibreOffice على الجهاز.
-- `packages/ai`: البوابة الوحيدة لأي موديل (Claude أو Gemini). `packages/voice`: بوابة الصوت.
+- `packages/ai`: البوابة الوحيدة لأي موديل. `packages/local-ai`: الموديل المحلي وتحميله وتشغيله. `packages/voice`: بوابة الصوت.
 - `packages/engines`: الفهم والشرح والحوار والامتحانات. كل محرك لوحده، وبيتقابلوا في خريطة المعرفة.
 - `packages/database`: الجداول وتغييراتها. `packages/storage`: مكان الملفات.
 - `packages/ui`: الـDesign System. الألوان والخطوط في `theme.css`، والمعاينة على `/design`.
@@ -46,8 +46,9 @@ npm run dev
 
 ## الـAI
 
-المفاتيح بتتضاف من شاشة الإعدادات، وبتتحفظ في `ai.json` في فولدر البيانات على جهازك. الواجهة بتعرف آخر 4 حروف بس.
-للشغل على الكود من غير مفتاح ولا نت: حط `AI_PROVIDER=mock` في `.env`. ده بديل تجريبي، وكلامه مش للمذاكرة.
+الأساسي موديل مفتوح شغال على الجهاز: Gemma 4 26B على llama.cpp. بيتحمّل مرة واحدة من شاشة الإعدادات (حوالي 16 جيجا)، وبعدها من غير نت.
+النسخ والبصمات في `packages/local-ai/src/catalog.ts`. Claude وGemini اختياريين بمفتاح من الإعدادات، والمفاتيح بتتحفظ في `ai.json` في فولدر البيانات على جهازك.
+للتجربة بموديل أصغر: حط مسار ملف catalog تاني في `FAHIM_AI_CATALOG`، زي اللي في `apps/desktop/test/installed.mjs`.
 
 تعديل شكل الجداول: غيّر `packages/database/src/schema.ts`، وبعدها `npx drizzle-kit generate` من جوه `packages/database`.
 

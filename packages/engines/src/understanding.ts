@@ -24,14 +24,24 @@ concepts: المفاهيم اللي السلايدات بتشرحها فعلًا
   });
   const { data, usage } = await ai.ask({ system: PERSONA, prompt, schema: Seen }, signal);
   const known = new Set(slides.flatMap((s) => s.lines.map((l) => l.id)));
-  const numbers = new Set(slides.map((s) => s.number));
+  const linesOf = new Map(slides.map((s) => [s.number, s.lines]));
   return {
     data: {
-      figures: data.slides.filter((s) => numbers.has(s.number)).map((s) => ({ number: s.number, lines: [...s.figure_text, ...(s.figure_meaning ? [s.figure_meaning] : [])].map((t) => t.trim()).filter(Boolean) })).filter((s) => s.lines.length),
+      figures: data.slides.filter((s) => linesOf.has(s.number)).map((s) => ({ number: s.number, lines: [...onlyNew(s.figure_text, linesOf.get(s.number) ?? []), ...(s.figure_meaning ? [s.figure_meaning] : [])].map((t) => t.trim()).filter(Boolean) })).filter((s) => s.lines.length),
       concepts: data.concepts.map((c) => ({ ...c, lines: realLines(c.lines, known) })),
     },
     usage,
   };
+}
+
+/** Models like to copy out what they were already given, sometimes with its table cells in the wrong place. Only words that are really new count. */
+export function onlyNew(found: string[], lines: { text: string }[]): string[] {
+  const words = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const known = new Set(lines.flatMap((l) => words(l.text)));
+  return [...new Set(found)].filter((text) => {
+    const all = words(text);
+    return all.filter((w) => !known.has(w)).length > all.length * 0.25;
+  });
 }
 
 const Plan = z.object({
@@ -67,7 +77,7 @@ ${concepts.map((c) => `- ${c.name} (${c.arabic}): ${c.meaning}`).join('\n')}
   const known = new Set(slides.flatMap((s) => s.lines.map((l) => l.id)));
   return {
     data: {
-      sections: everySlideOnce(data.sections, slides.map((s) => s.number)),
+      sections: everySlideOnce(data.sections.length ? data.sections : [{ title, goal: '', slides: [] }], slides.map((s) => s.number)),
       relations: data.relations.map((r) => { const line = r.line ? (realLines([r.line], known)[0] ?? null) : null; return { ...r, line, origin: line ? r.origin : 'inferred' }; }),
       comparisons: data.comparisons.filter((c) => c.items.length > 1 && c.rows.length && c.rows.every((r) => r.values.length === c.items.length)),
       summary: data.summary,
@@ -79,12 +89,9 @@ ${concepts.map((c) => `- ${c.name} (${c.arabic}): ${c.meaning}`).join('\n')}
 /** The promise is that nothing is skipped, so a slide the plan forgot joins the part before it, and a repeated one stays once. */
 export function everySlideOnce<S extends { slides: number[] }>(sections: S[], numbers: number[]): S[] {
   const left = new Set(numbers);
-  const out = sections.map((s) => ({ ...s, slides: s.slides.filter((n) => left.delete(n)) })).filter((s) => s.slides.length);
-  for (const n of left) {
-    const home = out.findLast((s) => Math.min(...s.slides) < n) ?? out[0];
-    if (!home) throw new Error('the plan has no parts');
-    home.slides.push(n);
-  }
+  const all = sections.map((s) => ({ ...s, slides: s.slides.filter((n) => left.delete(n)) }));
+  const out = all.some((s) => s.slides.length) ? all.filter((s) => s.slides.length) : all.slice(0, 1);
+  for (const n of left) (out.findLast((s) => Math.min(...s.slides) < n) ?? out[0])?.slides.push(n);
   for (const s of out) s.slides.sort((a, b) => a - b);
   return out;
 }

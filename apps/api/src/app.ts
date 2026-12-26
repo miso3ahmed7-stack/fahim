@@ -76,7 +76,7 @@ export function buildApp({ database, library, allowedHosts = [], webFolder, logg
     settingsRoutes(app, library.settings);
     studyRoutes(app, library.db, library.storage, library.settings, worker);
     app.addHook('onReady', async () => { await reader.resume(); await worker.tidy(); });
-    app.addHook('onClose', () => Promise.all([reader.stop(), worker.stop()]).then(() => {}));
+    app.addHook('onClose', () => Promise.all([reader.stop(), worker.stop().then(() => library.settings.local.stop())]).then(() => {}));
   }
 
   if (webFolder) void app.register(serveFiles, { root: webFolder, setHeaders: (reply) => void reply.headers(PAGE_HEADERS) });

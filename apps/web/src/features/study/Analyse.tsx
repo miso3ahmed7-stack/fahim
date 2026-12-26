@@ -58,6 +58,13 @@ export function useStart(onChange: () => void) {
   return { start, error, busy };
 }
 
+/** What the analysis will take, in the words that matter for the chosen AI. */
+function expected({ cost, minutes }: Estimate) {
+  if (minutes !== null) return `على جهازك، ببلاش ومن غير نت. هياخد حوالي ${minutes < 3 ? 'دقيقتين' : `${minutes} ${minutes <= 10 ? 'دقايق' : 'دقيقة'}`}، وأول جزء هيظهر قبلها بكتير.`;
+  if (cost === null) return 'على Gemini. ببلاش لو حسابك على الخطة المجانية، وممكن ياخد وقت أطول.';
+  return `التكلفة المتوقعة حوالي ${money(cost)}، وممكن تطلع النص أو الضعف. بتدفعها مرة واحدة، والمذاكرة بعدها ببلاش.`;
+}
+
 /** What a lecture shows before it is analysed: what will happen, what it costs, and one button. */
 export function Analyse({ lecture, run, onChange }: { lecture: Lecture; run?: Run; onChange: () => void }) {
   const { loaded: settings } = useApi('/settings', Settings);
@@ -66,7 +73,6 @@ export function Analyse({ lecture, run, onChange }: { lecture: Lecture; run?: Ru
   const go = () => void start(`/lectures/${lecture.id}/analysis`);
   if (run && run.status !== 'done') return <div className="mx-auto max-w-2xl"><RunStatus run={run} lectureId={lecture.id} onAgain={go} onChange={onChange} />{run.status === 'running' && <p className="mt-4 text-muted">أول جزء هيظهر أول ما يخلص. تقدر تسيب الصفحة، بس سيب «فاهم» مفتوح.</p>}{error && <p role="alert" className="mt-4 font-semibold text-bad">{error}</p>}</div>;
   const ready = settings.state === 'ready' && settings.data.ready;
-  const cost = estimate.state === 'ready' ? estimate.data.cost : undefined;
   return (
     <section className="rounded-panel bg-brand p-6 text-white sm:p-10">
       <h2 className="text-2xl sm:text-3xl">يلا نفهمها</h2>
@@ -79,12 +85,12 @@ export function Analyse({ lecture, run, onChange }: { lecture: Lecture; run?: Ru
       {ready ? (
         <>
           <Button look="accent" className="mt-7" disabled={busy} onClick={go}><Sparkles aria-hidden />حلّل واشرح المحاضرة</Button>
-          {cost !== undefined && <p className="mt-3 text-sm text-white/80">{cost === null ? 'على Gemini. ببلاش لو حسابك على الخطة المجانية، وممكن ياخد وقت أطول.' : `التكلفة المتوقعة حوالي ${money(cost)}، وممكن تطلع النص أو الضعف. بتدفعها مرة واحدة، والمذاكرة بعدها ببلاش.`}</p>}
+          {estimate.state === 'ready' && <p className="mt-3 text-sm text-white/80">{expected(estimate.data)}</p>}
         </>
       ) : settings.state === 'ready' ? (
         <>
-          <Button asChild look="accent" className="mt-7"><Link to="/settings">ضيف مفتاح الـAI</Link></Button>
-          <p className="mt-3 text-sm text-white/80">مرة واحدة بس. فيه اختيار مجاني.</p>
+          <Button asChild look="accent" className="mt-7"><Link to="/settings">نزّل الموديل</Link></Button>
+          <p className="mt-3 text-sm text-white/80">مرة واحدة بس. بعدها التحليل بيشتغل على جهازك من غير نت.</p>
         </>
       ) : null}
       {error && <p role="alert" className="mt-4 font-semibold">{error}</p>}

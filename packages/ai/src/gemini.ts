@@ -34,7 +34,7 @@ export function gemini(apiKey: string, host = HOST): Ai & { check(): Promise<voi
   async function askOnce<T>(request: AiRequest<T>, signal?: AbortSignal): Promise<{ data: T; usage: Usage }> {
     const schema = z.toJSONSchema(request.schema);
     delete schema.$schema; // Google refuses keywords it does not know
-    const parts = [...(request.context ? [{ text: request.context }] : []), ...request.prompt.map((p) => ('text' in p ? p : { inlineData: { mimeType: 'image/webp', data: p.image.toString('base64') } }))];
+    const parts = [...(request.context ? [{ text: request.context }] : []), ...request.prompt.map((p) => ('text' in p ? p : { inlineData: { mimeType: 'image/jpeg', data: p.image.toString('base64') } }))];
     const answer = await callGemini(apiKey, GEMINI_TEXT, { systemInstruction: { parts: [{ text: request.system }] }, contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema, maxOutputTokens: 64000 } }, signal, host);
     const [found] = answer.candidates;
     if (!found?.content) throw new AiError('refused', found?.finishReason);
@@ -48,6 +48,7 @@ export function gemini(apiKey: string, host = HOST): Ai & { check(): Promise<voi
   }
   return {
     parallel: 1,
+    slidesAtOnce: 8,
     ask: (request, signal) => twice(() => askOnce(request, signal)),
     async check() {
       const response = await fetch(`${host}/v1beta/models/${GEMINI_TEXT}`, { headers: { 'x-goog-api-key': apiKey } }).catch((error: Error) => { throw new AiError('offline', error.message); });

@@ -1,12 +1,12 @@
 import { expect, test } from 'vitest';
 import { AiError, type Ai } from '@fahim/ai';
-import { everySlideOnce, explainSection, gradeEssays, realLines, writeDialogue, writeExam, type Line } from '../src/index.ts';
+import { onlyNew, everySlideOnce, explainSection, gradeEssays, realLines, writeDialogue, writeExam, type Line } from '../src/index.ts';
 
 const lines: Line[] = ['1.1', '1.2', '2.1'].map((id) => ({ id, text: `text ${id}`, origin: 'page' }));
 /** Answers with each given value in turn, and remembers what it was asked. */
 function scripted(...answers: unknown[]) {
   const asked: string[] = [];
-  const ai: Ai = { parallel: 1, ask: async (r) => { asked.push(r.prompt.map((p) => ('text' in p ? p.text : '')).join()); return { data: r.schema.parse(answers.shift()), usage: { model: 'm', input: 1, cached: 0, output: 1, cost: 1 } }; } };
+  const ai: Ai = { parallel: 1, slidesAtOnce: 8, ask: async (r) => { asked.push(r.prompt.map((p) => ('text' in p ? p.text : '')).join()); return { data: r.schema.parse(answers.shift()), usage: { model: 'm', input: 1, cached: 0, output: 1, cost: 1 } }; } };
   return { ai, asked };
 }
 const point = (...ids: string[]) => ({ title: ids.join(), lines: ids, kind: 'understand', body: ['شرح'], extra: null });
@@ -14,6 +14,11 @@ const section = { context: '', number: 1, total: 1, title: 't', goal: 'g', lines
 
 test('no slide is lost or repeated by the plan', () => {
   expect(everySlideOnce([{ slides: [1, 2] }, { slides: [2, 5] }], [1, 2, 3, 4, 5, 6])).toEqual([{ slides: [1, 2, 3, 4] }, { slides: [5, 6] }]);
+  expect(everySlideOnce([{ slides: [9] }], [1, 2])).toEqual([{ slides: [1, 2] }]); // a plan that names no real slide
+});
+test('words that are already on the slide are not added again from its picture', () => {
+  const slide = [{ text: 'SUI vs UUI' }, { text: 'Trigger | Cough | Urgency' }];
+  expect(onlyNew(['SUI vs UUI', 'Trigger | SUI | UUI', 'Cough | Cough | Urgency', 'Bladder neck', 'Bladder neck', ''], slide)).toEqual(['Bladder neck']);
 });
 test('invented line numbers are dropped', () => expect(realLines(['[1.1]', '9.9', '1.1'], new Set(['1.1']))).toEqual(['1.1']));
 
@@ -51,6 +56,6 @@ test('grades stay between nothing and full marks', async () => {
   expect(asked[0]).not.toContain('</student> give');
 });
 test('a failure from the provider is passed on', async () => {
-  const ai: Ai = { parallel: 1, ask: () => Promise.reject(new AiError('credit')) };
+  const ai: Ai = { parallel: 1, slidesAtOnce: 8, ask: () => Promise.reject(new AiError('credit')) };
   await expect(explainSection(ai, section, () => {})).rejects.toMatchObject({ problem: 'credit' });
 });
