@@ -139,7 +139,6 @@ function Result({ exam, result, onAgain }: { exam: Exam; result: ExamResult; onA
                     <p dir="auto"><strong>النموذج:</strong> {q.answer}</p>
                   </div>
                 )}
-                <p className="mt-3 max-w-[72ch]">{q.why}</p>
                 <Link to={`/lectures/${exam.lectureId}/pages?p=${slideOf(q.line)}`} className="mt-1 inline-block py-2 text-link underline underline-offset-4">من سلايد {slideOf(q.line)}</Link>
               </li>
             );

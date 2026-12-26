@@ -14,7 +14,6 @@ const Exam = z.object({
       options: z.array(z.object({ text: z.string(), correct: z.boolean(), why: z.string() })),
       answer: z.string(),
       marks: z.array(z.string()),
-      why: z.string(),
       line: z.string(),
     }),
   ),
@@ -54,9 +53,9 @@ ${showLines(input.lines)}
 العلاقات: ${input.relations.map((r) => `${r.from} ${r.verb} ${r.to}`).join('، ')}
 
 المطلوب بالظبط: ${order.mcq} سؤال mcq و${order.essay} سؤال essay، موزعين على الموضوعات كلها. المستوى: ${LEVEL[order.level]}.
-- لغة السؤال والاختيارات نفس لغة المحاضرة. why وشرح الاختيارات بالمصري.
+- لغة السؤال والاختيارات نفس لغة المحاضرة. شرح الاختيارات بالمصري.
 - كل سؤال يختبر فكرة مختلفة، واختياراته مختلفة عن السؤال اللي قبله.
-- mcq: أربع اختيارات، واحد بس صح. الأربعة من نفس النوع بالظبط: تشخيصات مع تشخيصات، أو آليات مع آليات، أو علاجات مع علاجات، ومتخلطش بينهم. الغلط لازم يكون مغري لحد مذاكرش كويس، ونفس طول الصح. ممنوع «كل ما سبق»، وممنوع الصح يبقى أطول من الباقي. why في كل اختيار: ليه صح، أو الطالب اتلخبط في إيه لو اختاره. متذكرش حروف الاختيارات لأن ترتيبها هيتغير. وanswer فاضي وmarks فاضية.
+- mcq: أربع اختيارات، واحد بس صح. الأربعة من نفس النوع بالظبط: تشخيصات مع تشخيصات، أو آليات مع آليات، أو علاجات مع علاجات، ومتخلطش بينهم. لو المحاضرة مفيهاش كفاية من نفس النوع، هات الاختيارات الغلط بس من معلومات علاج طبيعي حقيقية من بره المحاضرة. الغلط لازم يكون مغري لحد مذاكرش كويس، ونفس طول الصح، وغلط أكيد. متحطش اختيارين معناهم واحد، زي الاسم واختصاره، ولا اختيار ممكن يتحسب صح. ممنوع «كل ما سبق»، وممنوع الصح يبقى أطول من الباقي. why في كل اختيار: كلام للطالب نفسه، ليه صح، أو اتلخبط في إيه لو اختاره. متذكرش حروف الاختيارات لأن ترتيبها هيتغير. وanswer فاضي وmarks فاضية.
 - essay: سؤال مقالي قصير (علل، قارن، اشرح الآلية، حالة). options فاضية، وanswer الإجابة النموذجية بلغة المحاضرة، وmarks كل النقط اللي عليها الدرجة، نقطة لكل جزء في الإجابة.
 - skill نوع التفكير بصدق: حفظ لو الإجابة سطر مكتوب بالنص، وتطبيق بس لو فيه حالة الطالب لازم يستنتج منها. وtopic الموضوع في كلمتين تلاتة، وline رقم السطر اللي فيه الإجابة. كل إجابة لازم تكون موجودة في المحاضرة.${input.avoid.length ? `\n- الأسئلة دي اتسألت قبل كده، متكررهاش:\n${input.avoid.map((q) => `  ${q}`).join('\n')}` : ''}`,
       }],
@@ -66,7 +65,7 @@ ${showLines(input.lines)}
   spend(usage);
   return data.questions.flatMap((q): Question[] => {
     const [line] = realLines([q.line], known);
-    const base = { kind: q.kind, skill: q.skill, topic: q.topic, text: q.text, why: q.why || q.options.find((o) => o.correct)?.why || '', answer: q.answer, marks: q.marks };
+    const base = { kind: q.kind, skill: q.skill, topic: q.topic, text: q.text, why: q.options.find((o) => o.correct)?.why ?? '', answer: q.answer, marks: q.marks };
     if (!line) return []; // a question that cannot show its source is not used
     if (q.kind === 'essay') return q.answer ? [{ ...base, line, options: [], correct: null }] : [];
     if (q.options.length !== 4 || q.options.filter((o) => o.correct).length !== 1 || new Set(q.options.map((o) => o.text)).size !== 4) return [];

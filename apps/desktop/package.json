@@ -1,7 +1,7 @@
 {
   "name": "fahim-desktop",
   "productName": "Fahim",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Fahim: understands a lecture and explains it",
   "author": "Fahim",
   "private": true,

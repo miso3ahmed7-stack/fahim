@@ -52,12 +52,13 @@ test('a dialogue that skips the content is written again', async () => {
   expect((await writeDialogue(ai, section, () => {}))[0]?.text).toBe('1.1,1.2,2.1');
 });
 test('only questions with one right answer and a real source are used', async () => {
-  const options = (...right: number[]) => [0, 1, 2, 3].map((i) => ({ text: `o${i}`, correct: right.includes(i), why: '' }));
-  const q = (o: object) => ({ kind: 'mcq', skill: 'فهم', topic: '', text: 'q', options: options(0), answer: '', marks: [], why: '', line: '1.1', ...o });
+  const options = (...right: number[]) => [0, 1, 2, 3].map((i) => ({ text: `o${i}`, correct: right.includes(i), why: `w${i}` }));
+  const q = (o: object) => ({ kind: 'mcq', skill: 'فهم', topic: '', text: 'q', options: options(0), answer: '', marks: [], line: '1.1', ...o });
   const { ai } = scripted({ questions: [q({}), q({ options: options(0, 1) }), q({ options: options() }), q({ line: '8.8' }), q({ options: options(0).slice(1) })] });
   const made = await writeExam(ai, { context: '', lines, concepts: [], relations: [], order: { mcq: 5, essay: 0, level: 'mixed' }, avoid: [] }, () => {});
   expect(made).toHaveLength(1);
   expect(made[0]?.options[made[0].correct ?? -1]?.text).toBe('o0');
+  expect(made[0]?.why).toBe('w0');
 });
 test('grades stay between nothing and full marks', async () => {
   const { ai, asked } = scripted({ grades: [{ number: 1, score: 7, feedback: 'f' }] });

@@ -22,8 +22,8 @@ function answer(request: AiRequest<unknown>): unknown {
     const [, mcq = '0', essay = '0'] = text.match(/بالظبط: (\d+) سؤال mcq و(\d+) سؤال essay/) ?? [];
     const pick = (i: number) => lines[i % lines.length] ?? { id: '1.1', text: '' };
     return { questions: [
-      ...Array.from({ length: Number(mcq) }, (_, i) => ({ kind: 'mcq', skill: 'فهم', topic: `موضوع ${1 + (i % 2)}`, text: `Trial question ${i + 1} about: ${pick(i).text}`, options: ['Right', 'Wrong 1', 'Wrong 2', 'Wrong 3'].map((t, n) => ({ text: `${t} (${i + 1})`, correct: n === 0, why: 'سبب تجريبي' })), answer: '', marks: [], why: 'شرح تجريبي', line: pick(i).id })),
-      ...Array.from({ length: Number(essay) }, (_, i) => ({ kind: 'essay', skill: 'تطبيق', topic: 'مقالي', text: `Trial essay ${i + 1}`, options: [], answer: 'Model answer', marks: ['one', 'two'], why: 'شرح تجريبي', line: pick(i).id })),
+      ...Array.from({ length: Number(mcq) }, (_, i) => ({ kind: 'mcq', skill: 'فهم', topic: `موضوع ${1 + (i % 2)}`, text: `Trial question ${i + 1} about: ${pick(i).text}`, options: ['Right', 'Wrong 1', 'Wrong 2', 'Wrong 3'].map((t, n) => ({ text: `${t} (${i + 1})`, correct: n === 0, why: 'سبب تجريبي' })), answer: '', marks: [], line: pick(i).id })),
+      ...Array.from({ length: Number(essay) }, (_, i) => ({ kind: 'essay', skill: 'تطبيق', topic: 'مقالي', text: `Trial essay ${i + 1}`, options: [], answer: 'Model answer', marks: ['one', 'two'], line: pick(i).id })),
     ] };
   }
   if (text.includes('صحح الإجابات')) return { grades: [...text.matchAll(/<item number="(\d+)">/g)].map((m) => ({ number: Number(m[1]), score: 0.5, feedback: 'تصحيح تجريبي' })) };
