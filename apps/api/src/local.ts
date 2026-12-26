@@ -35,10 +35,13 @@ async function start() {
     logger: { level: 'info', file: path.join(folders.logs, 'server.log') },
   });
   const stop = async () => {
-    await withdraw(folders);
-    await app.close();
-    await database.close();
-    await local.stop();
+    try {
+      await withdraw(folders);
+      await app.close();
+      await database.close();
+    } finally {
+      await local.stop(); // whatever went wrong before, the database closes properly
+    }
   };
   try {
     await prepare(database, process.env.FAHIM_MIGRATIONS);

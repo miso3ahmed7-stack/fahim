@@ -40,7 +40,8 @@ export interface AppOptions {
 
 /** Builds the server without starting it, so tests can use it directly. */
 export function buildApp({ database, library, allowedHosts = [], webFolder, logger = false }: AppOptions) {
-  const app = Fastify({ logger, genReqId: () => randomUUID() });
+  // A browser keeps spare connections open that never ask for anything, and closing would wait for them.
+  const app = Fastify({ logger, genReqId: () => randomUUID(), forceCloseConnections: true });
 
   const failure = (status: number, requestId: string): ErrorResponse => {
     const known = MESSAGES[status] ?? (status < 500 ? BAD_REQUEST : INTERNAL);
