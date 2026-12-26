@@ -26,5 +26,7 @@ export const foldersIn = (home: string) => ({
   logs: path.join(home, 'logs'),
   settings: path.join(home, 'settings.json'),
   session: path.join(home, 'running.json'),
+  /** AI choices and keys. */
+  ai: path.join(home, 'ai.json'),
 });
 export type Folders = ReturnType<typeof foldersIn>;

@@ -1,0 +1,1 @@
+{"name":"@fahim/voice","version":"0.1.0","private":true,"type":"module","exports":"./src/index.ts","dependencies":{"@fahim/ai":"^0.1.0"}}

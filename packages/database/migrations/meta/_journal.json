@@ -8,6 +8,13 @@
       "when": 1798214244708,
       "tag": "0000_lectures",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798267948692,
+      "tag": "0001_study",
+      "breakpoints": true
     }
   ]
 }

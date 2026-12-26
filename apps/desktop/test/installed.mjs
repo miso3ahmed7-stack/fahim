@@ -53,14 +53,14 @@ async function upload(api, name) {
 
 async function openAndClose(round, use) {
   const started = Date.now();
-  const app = spawn(program, ['--remote-debugging-port=9333'], { stdio: 'ignore' });
+  const app = spawn(program, ['--remote-debugging-port=9333'], { stdio: 'ignore', env: { ...process.env, AI_PROVIDER: 'mock' } });
   const page = await until('the Fahim window', 120, async () => (await (await fetch(`${DEBUG}/json`)).json()).find((p) => p.type === 'page' && p.url.startsWith('http://localhost')));
   const text = await until('the home page', 20, async () => (await command(page.webSocketDebuggerUrl, 'Runtime.evaluate', { expression: "document.querySelector('main')?.innerText" })).result.value);
   console.log(`Round ${round}: open after ${Math.round((Date.now() - started) / 1000)} seconds, ${text.length} letters on the page`);
   const health = await (await fetch(`${new URL(page.url).origin}/api/v1/health`)).json();
   assert.equal(health.database, 'up');
   const lectureId = await use(`${new URL(page.url).origin}/api/v1`);
-  await command(page.webSocketDebuggerUrl, 'Page.navigate', { url: `${new URL(page.url).origin}/lectures/${lectureId}` });
+  await command(page.webSocketDebuggerUrl, 'Page.navigate', { url: `${new URL(page.url).origin}/lectures/${lectureId}/pages` });
   await until('the lecture on the screen', 20, async () => (await command(page.webSocketDebuggerUrl, 'Runtime.evaluate', { expression: "document.querySelector('main')?.innerText.includes('Leakage on effort') && [...document.images][0]?.naturalWidth > 0" })).result.value);
   const { data: picture } = await command(page.webSocketDebuggerUrl, 'Page.captureScreenshot');
   writeFileSync(path.join(results, `window-${round}.png`), Buffer.from(picture, 'base64'));
@@ -84,13 +84,21 @@ try {
     const slides = await upload(api, 'lecture.pptx'); // without Office on the computer, only the text
     assert.deepEqual(slides.units[0].lines.map((l) => l.text), ['Causes', 'ضعف عضلات قاع الحوض', 'ركزوا على دي']);
     console.log(`Slide picture without Office: ${JSON.stringify(slides.units[0].picture)}`);
+    const study = async (what, ready) => until(what, 60, async () => { const s = await (await fetch(`${api}/lectures/${pdf.id}/study`)).json(); return s.runs.every((r) => r.status === 'done') && ready(s) ? s : null; });
+    await fetch(`${api}/lectures/${pdf.id}/analysis`, { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } });
+    const { sections } = await study('the analysis', (s) => s.sections.length && s.sections.every((x) => x.explained));
+    await fetch(`${api}/sections/${sections[0].id}/dialogue`, { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } });
+    await study('the dialogue', (s) => s.sections[0].clips.length);
+    const sound = await fetch(`${api}/sections/${sections[0].id}/clips/0`);
+    assert.deepEqual([sound.status, sound.headers.get('content-type')], [200, 'audio/wav']);
     return (saved = pdf.id);
   });
   await openAndClose(2, async (api) => {
     assert.equal((await (await fetch(`${api}/lectures`)).json()).length, 2);
+    assert((await (await fetch(`${api}/lectures/${saved}/study`)).json()).sections[0].explained);
     return saved;
   });
-  console.log('Installed, read two lectures, and found them again.');
+  console.log('Installed, read two lectures, analysed one with a stand-in AI, and found them again.');
 } finally {
   if (existsSync(path.join(data, 'logs'))) cpSync(path.join(data, 'logs'), path.join(results, 'logs'), { recursive: true });
 }

@@ -8,6 +8,7 @@ import { readPdf } from './pdf.ts';
 import { fromPhoto } from './picture.ts';
 import { MAX_PAGES, Unreadable, type Picture, type Reading } from './types.ts';
 
+export { forAi } from './picture.ts';
 export * from './types.ts';
 const PHOTO_TYPES = ['.jpg', '.jpeg', '.png', '.webp'];
 

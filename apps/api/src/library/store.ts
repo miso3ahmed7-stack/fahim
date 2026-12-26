@@ -1,7 +1,7 @@
 // Every read and change of subjects and lectures. Each one names its user, so nobody can reach another's lectures.
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { Lecture, LectureChange, LectureDetails, LectureUnit, Subject, SubjectChange } from '@fahim/contracts';
-import { lectureFiles, lectures, sourceLines, sourceUnits, subjects, type Db } from '@fahim/database';
+import { lectureFiles, lectures, sections, sourceLines, sourceUnits, subjects, type Db } from '@fahim/database';
 import { notFound } from '../errors.ts';
 
 export interface StoredFile { name: string; size: number; sha256: string; key: string }
@@ -15,6 +15,8 @@ const LECTURE = {
   unitCount: lectures.unitCount,
   unitsDone: lectures.unitsDone,
   lastUnit: lectures.lastUnit,
+  sections: sql<number>`(select count(*)::int from ${sections} s where s.lecture_id = ${lectures}.id and s.explained)`,
+  understood: sql<number>`(select count(*)::int from ${sections} s where s.lecture_id = ${lectures}.id and s.understood_at is not null)`,
   coverUnit: sql<number | null>`(select min(u.number) from ${sourceUnits} u where u.lecture_id = ${lectures}.id and u.width is not null)`,
 };
 const SUBJECT = { id: subjects.id, name: subjects.name, examOn: subjects.examOn };
@@ -58,7 +60,7 @@ export function libraryStore(db: Db, userId: string) {
           kind: u.kind as LectureUnit['kind'],
           quality: u.quality as LectureUnit['quality'],
           picture: u.width && u.height ? { width: u.width, height: u.height } : null,
-          lines: (byUnit.get(u.id) ?? []).map((l) => ({ text: l.text, origin: l.origin as 'page' | 'notes' })),
+          lines: (byUnit.get(u.id) ?? []).map((l) => ({ text: l.text, origin: l.origin as 'page' | 'notes' | 'figure' })),
         })),
       };
     },

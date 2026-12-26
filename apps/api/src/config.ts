@@ -5,6 +5,9 @@ const Env = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   API_PORT: port,
   FILES_FOLDER: z.string().min(1),
+  /** Where the student's AI choices and keys are kept. */
+  AI_SETTINGS: z.string().min(1),
+  AI_PROVIDER: z.enum(['real', 'mock']).default('real'),
   /** Hosts the browser may use to reach the API, such as localhost:5173. */
   ALLOWED_HOSTS: z.string().default('').transform((v) => v.split(',').filter(Boolean)),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'silent']).default('info'),
@@ -20,5 +23,5 @@ export function readConfig(env: Record<string, string | undefined>) {
     throw new Error(`Missing or wrong settings: ${names}`);
   }
   const e = read.data;
-  return { databaseUrl: e.DATABASE_URL, port: e.API_PORT, filesFolder: e.FILES_FOLDER, allowedHosts: e.ALLOWED_HOSTS, logLevel: e.LOG_LEVEL };
+  return { databaseUrl: e.DATABASE_URL, port: e.API_PORT, filesFolder: e.FILES_FOLDER, aiSettings: e.AI_SETTINGS, fakeAi: e.AI_PROVIDER === 'mock', allowedHosts: e.ALLOWED_HOSTS, logLevel: e.LOG_LEVEL };
 }

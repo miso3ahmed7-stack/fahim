@@ -38,11 +38,16 @@ npm run dev
 - `apps/desktop`: نافذة Electron. مفيهاش أي خاصية من خصائص المنتج.
 - `packages/local-runtime`: الداتابيز والإعدادات ومكان البيانات على الجهاز.
 - `packages/ingestion`: بيقرا الملف لسطور مرقمة وصورة لكل صفحة. صور PowerPoint وWord محتاجة Office أو LibreOffice على الجهاز.
+- `packages/ai`: البوابة الوحيدة لأي موديل (Claude أو Gemini). `packages/voice`: بوابة الصوت.
+- `packages/engines`: الفهم والشرح والحوار والامتحانات. كل محرك لوحده، وبيتقابلوا في خريطة المعرفة.
 - `packages/database`: الجداول وتغييراتها. `packages/storage`: مكان الملفات.
 - `packages/ui`: الـDesign System. الألوان والخطوط في `theme.css`، والمعاينة على `/design`.
 - `packages/contracts`: أشكال البيانات المشتركة بين السيرفر والواجهة.
 
-رفع المحاضرات وقرايتها شغالين بجد. الشرح والحوار والامتحانات لسه نماذج على بيانات تجريبية من `apps/web/src/samples`.
+## الـAI
+
+المفاتيح بتتضاف من شاشة الإعدادات، وبتتحفظ في `ai.json` في فولدر البيانات على جهازك. الواجهة بتعرف آخر 4 حروف بس.
+للشغل على الكود من غير مفتاح ولا نت: حط `AI_PROVIDER=mock` في `.env`. ده بديل تجريبي، وكلامه مش للمذاكرة.
 
 تعديل شكل الجداول: غيّر `packages/database/src/schema.ts`، وبعدها `npx drizzle-kit generate` من جوه `packages/database`.
 

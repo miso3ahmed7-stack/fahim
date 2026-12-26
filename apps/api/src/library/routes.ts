@@ -18,7 +18,7 @@ const PictureSize = z.object({ size: z.enum(['large', 'small']).default('large')
 const typeOf = (name: string) => path.extname(name).toLowerCase();
 const titleOf = (name: string) => path.basename(name, path.extname(name)).replaceAll('_', ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
 
-export function libraryRoutes(app: FastifyInstance, db: Db, storage: Storage, reader: Reader) {
+export function libraryRoutes(app: FastifyInstance, db: Db, storage: Storage, reader: Reader, beforeRemove: (id: string) => Promise<void>) {
   // Accounts will decide this later. Nothing else needs to change then.
   const store = libraryStore(db, LOCAL_USER);
   const idOf = (request: FastifyRequest) => Id.parse(request.params).id;
@@ -44,7 +44,8 @@ export function libraryRoutes(app: FastifyInstance, db: Db, storage: Storage, re
     return store.lecture(id);
   });
   app.delete('/api/v1/lectures/:id', async (request, reply) => {
-    const id = idOf(request);
+    const { id } = await store.lecture(idOf(request));
+    await beforeRemove(id); // a job must not write into a lecture that is gone
     await store.remove(id);
     await storage.remove(id);
     return reply.code(204).send();

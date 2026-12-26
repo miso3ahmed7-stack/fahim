@@ -8,6 +8,10 @@ import { ZodError } from 'zod';
 import { Refused } from './errors.ts';
 import { createReader } from './library/reader.ts';
 import { libraryRoutes } from './library/routes.ts';
+import { settingsRoutes } from './settings/routes.ts';
+import type { SettingsFile } from './settings/settings.ts';
+import { studyRoutes } from './study/routes.ts';
+import { createWorker } from './study/worker.ts';
 
 const INTERNAL = { code: 'internal', message: 'حصلت مشكلة عندنا. جرّب تاني.' };
 const BAD_REQUEST = { code: 'bad_request', message: 'الطلب ناقص أو مش مفهوم.' };
@@ -26,7 +30,7 @@ const PAGE_HEADERS = {
 export interface AppOptions {
   database: { isUp(): Promise<boolean> };
   /** Lectures and subjects. Left out by tests that do not need them. */
-  library?: { db: Db; storage: Storage };
+  library?: { db: Db; storage: Storage; settings: SettingsFile };
   /** Other hosts, beside localhost on the API's own port, that may show the app. */
   allowedHosts?: string[];
   /** The built web app. Left out in development, where Vite serves it. */
@@ -62,14 +66,17 @@ export function buildApp({ database, library, allowedHosts = [], webFolder, logg
   app.get('/api/v1/health', async (_request, reply): Promise<HealthResponse> => {
     const up = await database.isUp();
     if (!up) reply.code(503);
-    return { app: 'fahim', status: up ? 'ok' : 'degraded', database: up ? 'up' : 'down', aiProvider: 'mock' };
+    return { app: 'fahim', status: up ? 'ok' : 'degraded', database: up ? 'up' : 'down' };
   });
 
   if (library) {
     const reader = createReader(library.db, library.storage, app.log);
-    libraryRoutes(app, library.db, library.storage, reader);
-    app.addHook('onReady', () => reader.resume());
-    app.addHook('onClose', () => reader.stop());
+    const worker = createWorker(library.db, library.storage, library.settings, app.log);
+    libraryRoutes(app, library.db, library.storage, reader, worker.halt);
+    settingsRoutes(app, library.settings);
+    studyRoutes(app, library.db, library.storage, library.settings, worker);
+    app.addHook('onReady', async () => { await reader.resume(); await worker.tidy(); });
+    app.addHook('onClose', () => Promise.all([reader.stop(), worker.stop()]).then(() => {}));
   }
 
   if (webFolder) void app.register(serveFiles, { root: webFolder, setHeaders: (reply) => void reply.headers(PAGE_HEADERS) });

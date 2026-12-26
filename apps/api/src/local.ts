@@ -5,6 +5,7 @@ import { announce, findRunning, foldersIn, freePort, homeFolder, loadSettings, s
 import { connect, prepare } from '@fahim/database';
 import { folderStorage } from '@fahim/storage';
 import { buildApp } from './app.ts';
+import { settingsFile } from './settings/settings.ts';
 
 type Report = { type: 'ready'; url: string } | { type: 'failed'; message: string };
 /** Electron gives a started process a parentPort; plain Node does not. */
@@ -28,7 +29,7 @@ async function start() {
   const database = connect(local.address, (error) => app.log.warn({ reason: error.message }, 'database problem'));
   const app = buildApp({
     database,
-    library: { db: database.db, storage: folderStorage(folders.files) },
+    library: { db: database.db, storage: folderStorage(folders.files), settings: settingsFile(folders.ai, process.env.AI_PROVIDER === 'mock') },
     webFolder: process.env.FAHIM_WEB ?? path.resolve(import.meta.dirname, '../../web/dist'),
     logger: { level: 'info', file: path.join(folders.logs, 'server.log') },
   });

@@ -1,13 +1,14 @@
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { Lecture, LectureDetails, UploadResult } from '@fahim/contracts';
+import { Exam, ExamResult, Lecture, LectureDetails, Settings, Study, UploadResult } from '@fahim/contracts';
 import { connect, lectures, LOCAL_USER, prepare, users, type Database } from '@fahim/database';
 import { foldersIn, loadSettings, startDatabase, type LocalDatabase } from '@fahim/local-runtime';
 import { folderStorage } from '@fahim/storage';
 import { writePdf, writePptx } from '../../../packages/ingestion/test/samples.ts';
 import { buildApp } from '../src/app.ts';
+import { settingsFile } from '../src/settings/settings.ts';
 
 const home = mkdtempSync(path.join(tmpdir(), 'fahim-api-'));
 const file = (name: string) => path.join(home, name);
@@ -18,7 +19,7 @@ describe.skipIf(process.getuid?.() === 0)('lectures, over the real database', ()
   let local: LocalDatabase;
   let database: Database;
   let app: ReturnType<typeof buildApp>;
-  const start = () => buildApp({ database, library: { db: database.db, storage: folderStorage(file('files')) } });
+  const start = () => buildApp({ database, library: { db: database.db, storage: folderStorage(file('files')), settings: settingsFile(file('ai.json'), true) } });
 
   beforeAll(async () => {
     const folders = foldersIn(home);
@@ -106,6 +107,65 @@ describe.skipIf(process.getuid?.() === 0)('lectures, over the real database', ()
     expect(await finished(lecture.id)).toMatchObject({ status: 'ready', unitCount: 30, unitsDone: 30 });
     expect(LectureDetails.parse((await get(`/lectures/${lecture.id}`)).json()).units).toHaveLength(30);
   }, 60_000);
+  test('a lecture is analysed, talked about and examined, and stopping never repeats finished work', async () => {
+    writePptx(file('study.pptx'), Array.from({ length: 20 }, (_, i) => ({ text: [`Topic ${i}`, `Fact number ${i} about the pelvic floor`] })));
+    const { lecture } = UploadResult.parse((await upload(['study.pptx'])).json());
+    await finished(lecture.id);
+    const url = `/api/v1/lectures/${lecture.id}`;
+    const post = (path: string, payload: object = {}) => app.inject({ method: 'POST', url: `/api/v1${path}`, headers, payload });
+    const study = async () => Study.parse((await get(`/lectures/${lecture.id}/study`)).json());
+    const settled = async () => { for (let i = 0; i < 200; i++) { const s = await study(); if (s.runs.every((r) => r.status !== 'running')) return s; await new Promise((r) => setTimeout(r, 50)); } throw new Error('still running'); };
+    expect((await post(`/lectures/${lecture.id}/exams`, { sectionId: null, mcq: 4, essay: 0, level: 'mixed' })).json().error.code).toBe('not_analysed');
+
+    process.env.FAKE_AI_DELAY = '60';
+    const [first, second] = await Promise.all([post(`/lectures/${lecture.id}/analysis`), post(`/lectures/${lecture.id}/analysis`)]);
+    expect(first.json()).toEqual(second.json());
+    for (let i = 0; i < 200 && !(await study()).sections.some((s) => s.explained); i++) await new Promise((r) => setTimeout(r, 20));
+    expect((await app.inject({ method: 'DELETE', url: `${url}/runs`, headers })).statusCode).toBe(204);
+    process.env.FAKE_AI_DELAY = '1';
+    const stopped = await settled();
+    const kept = stopped.sections.filter((s) => s.explained);
+    expect(stopped.runs[0]?.status).toBe('stopped');
+    expect(kept.length).toBeGreaterThan(0);
+    expect(kept.length).toBeLessThan(stopped.sections.length);
+
+    await post(`/lectures/${lecture.id}/analysis`);
+    const done = await settled();
+    expect(done.runs[0]).toMatchObject({ status: 'done' });
+    expect(done.sections.every((s) => s.explained && s.missed.length === 0)).toBe(true);
+    expect(done.sections.flatMap((s) => s.slides)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+    expect(done.sections[0]?.points[0]?.id).toBe(kept[0]?.points[0]?.id); // the finished part was not written again
+    expect((done.runs[0]?.cost ?? 1) + (done.runs[1]?.cost ?? 0)).toBeLessThan(0.24);
+    expect(LectureDetails.parse((await get(`/lectures/${lecture.id}`)).json()).units[0]?.lines.at(-1)?.origin).toBe('figure');
+
+    const section = done.sections[1];
+    const again = await post(`/points/${section?.points[0]?.id}/again`, { note: 'مش فاهم' });
+    expect(again.json().body).toHaveLength(1);
+    await app.inject({ method: 'PATCH', url: `/api/v1/sections/${section?.id}`, headers, payload: { understood: true } });
+    await post(`/sections/${section?.id}/dialogue`);
+    const heard = (await settled()).sections[1];
+    expect(heard?.understood).toBe(true);
+    expect(heard?.clips.at(-1)?.to).toBe((heard?.turns.length ?? 0) - 1);
+    const clip = await app.inject({ url: `/api/v1/sections/${section?.id}/clips/0`, headers: { ...headers, range: 'bytes=0-3' } });
+    expect([clip.statusCode, clip.body, clip.headers['content-range']?.startsWith('bytes 0-3/')]).toEqual([206, 'RIFF', true]);
+    expect((await post(`/sections/${section?.id}/dialogue`)).json()).toEqual({ id: null }); // already made
+
+    await post(`/lectures/${lecture.id}/exams`, { sectionId: null, mcq: 6, essay: 1, level: 'hard' });
+    const [made] = (await settled()).exams;
+    const exam = Exam.parse((await get(`/exams/${made?.id}`)).json());
+    expect(exam.questions).toHaveLength(7);
+    expect((await get(`/exams/${made?.id}`)).body).not.toContain('Model answer');
+    const right = exam.questions.map((q) => ({ choice: q.kind === 'mcq' ? q.options.findIndex((o) => o.startsWith('Right')) : null, written: q.kind === 'essay' ? 'my answer' : '' }));
+    expect(ExamResult.parse((await post(`/exams/${made?.id}/attempts`, { answers: right })).json())).toMatchObject({ score: 6.5, total: 7 });
+    expect((await study()).exams[0]?.best).toBeCloseTo(6.5 / 7, 5);
+    expect((await app.inject({ method: 'DELETE', url, headers })).statusCode).toBe(204);
+  }, 60_000);
+  test('keys are never sent back', async () => {
+    writeFileSync(file('ai.json'), JSON.stringify({ claudeKey: 'sk-test-abcdWXYZ' }));
+    const shown = await get('/settings');
+    expect(Settings.parse(shown.json())).toMatchObject({ claudeKey: '…WXYZ', geminiKey: null });
+    expect(shown.body).not.toContain('abcd');
+  });
   test("another user's lecture looks as if it does not exist", async () => {
     const other = LOCAL_USER.replace(/1$/, '2');
     await database.db.insert(users).values({ id: other });

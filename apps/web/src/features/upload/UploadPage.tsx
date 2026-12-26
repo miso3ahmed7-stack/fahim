@@ -1,12 +1,12 @@
-import { Lecture, MAX_FILE_BYTES, MAX_PHOTOS, PHOTO_TYPES, Subject, UPLOAD_TYPES } from '@fahim/contracts';
-import { Button, cx, Field, Notice, ProgressBar } from '@fahim/ui';
+import { MAX_FILE_BYTES, MAX_PHOTOS, PHOTO_TYPES, Subject, UPLOAD_TYPES } from '@fahim/contracts';
+import { Button, cx, Field, ProgressBar } from '@fahim/ui';
 import { FileUp } from 'lucide-react';
 import { useRef, useState, type DragEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { z } from 'zod';
 import { ApiError, uploadLecture, useApi } from '../../api/client.ts';
 import { useTitle } from '../../app/useTitle.ts';
-import { countOf, problemOf } from '../reader/words.ts';
+import { countOf } from '../reader/words.ts';
 
 const Subjects = z.array(Subject);
 const typeOf = (file: File) => file.name.match(/\.[^.]+$/)?.[0].toLowerCase() ?? '';
@@ -31,7 +31,6 @@ export function UploadPage() {
   const [error, setError] = useState('');
   const [over, setOver] = useState(false);
   const [sending, setSending] = useState<{ name: string; part: number } | null>(null);
-  const [lectureId, setLectureId] = useState('');
   const cancel = useRef<AbortController>(null);
 
   const choose = async (files: File[]) => {
@@ -47,8 +46,7 @@ export function UploadPage() {
     setSending({ name, part: 0 });
     try {
       const { lecture, existing } = await uploadLecture(ordered, subject.trim(), (part) => setSending({ name, part }), cancel.current.signal);
-      if (existing) void navigate(`/lectures/${lecture.id}`, { state: { existing: true } });
-      else setLectureId(lecture.id);
+      void navigate(`/lectures/${lecture.id}`, { state: { existing } });
     } catch (failure) {
       if (failure instanceof ApiError) setError(failure.message);
       else if (!(failure instanceof DOMException)) setError('حصلت مشكلة عندنا. جرّب تاني.');
@@ -62,7 +60,6 @@ export function UploadPage() {
     void choose([...e.dataTransfer.files]);
   };
 
-  if (lectureId) return <ReadingProgress id={lectureId} onAgain={() => setLectureId('')} />;
   if (sending)
     return (
       <Page title="بنرفع الملف">
@@ -95,27 +92,3 @@ const Page = ({ title, children }: { title: string; children: React.ReactNode })
     {children}
   </div>
 );
-
-function ReadingProgress({ id, onAgain }: { id: string; onAgain: () => void }) {
-  const { loaded, reload } = useApi(`/lectures/${id}/status`, Lecture, (l) => l.status === 'reading');
-  if (loaded.state === 'loading') return <Page title="بنقرا المحاضرة"><p className="mt-2 text-muted">بيفتح الملف…</p></Page>;
-  if (loaded.state === 'error') return <Notice tone="error" title="مقدرناش نتابع القراية" action={<Button onClick={reload}>جرّب تاني</Button>}>{loaded.error.message}</Notice>;
-  const lecture = loaded.data;
-  if (lecture.status === 'failed') {
-    const { why, fix } = problemOf(lecture);
-    return <Notice tone="error" title={why} action={<Button onClick={onAgain}>ارفع ملف تاني</Button>}>{fix}</Notice>;
-  }
-  const done = lecture.status === 'ready';
-  return (
-    <Page title={done ? 'المحاضرة جاهزة' : 'بنقرا المحاضرة'}>
-      <p className="mt-2 mb-7 text-muted"><bdi>{lecture.title}</bdi></p>
-      <ProgressBar value={lecture.unitCount ? lecture.unitsDone / lecture.unitCount : 0} label="تقدم القراية" />
-      <p aria-live="polite" className="mt-3">{done ? `خلصت: ${countOf(lecture.unitCount)}` : lecture.unitCount ? `${lecture.unitsDone} من ${countOf(lecture.unitCount)}` : 'بيفتح الملف…'}</p>
-      <div className="mt-8 flex flex-wrap gap-3">
-        {done && <Button asChild><Link to={`/lectures/${id}`}>افتح المحاضرة</Link></Button>}
-        {done && <Button look="quiet" onClick={onAgain}>ارفع واحدة تانية</Button>}
-      </div>
-      {!done && <p className="text-muted">تقدر تسيب الصفحة، والقراية هتكمّل.</p>}
-    </Page>
-  );
-}

@@ -1,12 +1,12 @@
 import { cx } from '@fahim/ui';
-import { ClipboardCheck, House, Plus } from 'lucide-react';
+import { House, Plus, Settings } from 'lucide-react';
 import { useEffect } from 'react';
 import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 
 const LINKS = [
   { to: '/', label: 'الرئيسية', icon: House },
   { to: '/upload', label: 'محاضرة جديدة', icon: Plus },
-  { to: '/exam', label: 'امتحان', icon: ClipboardCheck },
+  { to: '/settings', label: 'الإعدادات', icon: Settings },
 ];
 
 /** Side rail on a computer, bottom bar on a phone. */
@@ -34,7 +34,6 @@ export function Shell() {
         </div>
       </nav>
       <div className="flex min-w-0 flex-col pb-[calc(64px+env(safe-area-inset-bottom))] md:pb-0">
-        {/^\/(lectures\/sample|exam)/.test(pathname) && <p className="bg-marker px-4 py-1 text-center text-sm">نموذج للتصميم ببيانات تجريبية، مش للمذاكرة</p>}
         <main id="main" tabIndex={-1} className="flex-1 outline-none">
           <Outlet />
         </main>

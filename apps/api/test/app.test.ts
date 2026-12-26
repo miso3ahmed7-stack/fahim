@@ -12,7 +12,7 @@ const health = { url: '/api/v1/health', headers: { host: 'localhost:4000' } };
 test('health is ok while the database answers', async () => {
   const res = await buildApp({ database: database(true) }).inject(health);
   expect(res.statusCode).toBe(200);
-  expect(HealthResponse.parse(res.json())).toEqual({ app: 'fahim', status: 'ok', database: 'up', aiProvider: 'mock' });
+  expect(HealthResponse.parse(res.json())).toEqual({ app: 'fahim', status: 'ok', database: 'up' });
 });
 test('health says so when the database is down', async () => {
   const res = await buildApp({ database: database(false) }).inject(health);
@@ -51,7 +51,7 @@ test('the built web app is served, and its own addresses open it', async () => {
   expect((await get('/api/v1/nothing')).statusCode).toBe(404);
 });
 test('settings are checked, and a bad value is named but not printed', () => {
-  const env = { DATABASE_URL: 'postgresql://u:secret@127.0.0.1:5433/d', API_PORT: '4000', FILES_FOLDER: '/files', ALLOWED_HOSTS: 'localhost:5173' };
+  const env = { DATABASE_URL: 'postgresql://u:secret@127.0.0.1:5433/d', API_PORT: '4000', FILES_FOLDER: '/files', AI_SETTINGS: '/ai.json', ALLOWED_HOSTS: 'localhost:5173' };
   expect(readConfig(env)).toMatchObject({ port: 4000, allowedHosts: ['localhost:5173'] });
   expect(() => readConfig({ ...env, DATABASE_URL: 'secret' })).toThrow(/DATABASE_URL$/);
 });

@@ -7,7 +7,6 @@ import { z } from 'zod';
 import { ApiError, Lectures, pictureUrl, send, useApi } from '../../api/client.ts';
 import { PAGE } from '../../app/Shell.tsx';
 import { useTitle } from '../../app/useTitle.ts';
-import { sampleLecture } from '../../samples/lecture.ts';
 import { countOf, daysUntil, problemOf } from '../reader/words.ts';
 
 const Subjects = z.array(Subject);
@@ -34,7 +33,7 @@ export function HomePage() {
   return (
     <>
       {last ? <Continue lecture={last} /> : <Welcome />}
-      <div className={`${PAGE} flex flex-col gap-10 py-10`}>
+      <div className={`${PAGE} flex flex-col gap-10 py-10 empty:hidden`}>
         {groups.map(({ subject, lectures: list, days }) => (
           <section key={subject.id}>
             <header className="flex items-center gap-4 border-b-2 border-line pb-2">
@@ -53,7 +52,6 @@ export function HomePage() {
             <LectureList lectures={loose} />
           </section>
         )}
-        <p className="text-muted">عايز تشوف شكل الشرح والحوار اللي جايين؟ <Link to={`/lectures/${sampleLecture.id}`} className="text-link underline">افتح النموذج التجريبي</Link></p>
       </div>
       {editing && <EditSubject subject={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); subjects.reload(); }} />}
     </>
@@ -63,6 +61,8 @@ export function HomePage() {
 const rank = (days: number | null) => (days === null ? 1e6 : days < 0 ? 1e5 - days : days);
 const examText = (days: number) => (days < 0 ? 'الامتحان عدّى' : days === 0 ? 'الامتحان النهارده' : days === 1 ? 'الامتحان بكرة' : days === 2 ? 'باقي يومين على الامتحان' : `باقي ${days} ${days <= 10 ? 'أيام' : 'يوم'} على الامتحان`);
 
+const studyText = (l: Lecture) => (l.sections ? (l.understood ? `فهمت ${l.understood} من ${l.sections} أجزاء` : `${l.sections} أجزاء جاهزة للمذاكرة`) : 'لسه متحللتش');
+
 function Continue({ lecture }: { lecture: Lecture }) {
   return (
     <section className="bg-brand text-white">
@@ -70,7 +70,7 @@ function Continue({ lecture }: { lecture: Lecture }) {
         <div className="min-w-0 flex-1">
           <p className="text-white/80">كمّل من حيث وقفت</p>
           <h1 className="mt-1 text-3xl break-words sm:text-4xl"><bdi>{lecture.title}</bdi></h1>
-          <p className="mt-3">وقفت عند {lecture.lastUnit} من {lecture.unitCount}</p>
+          <p className="mt-3">{studyText(lecture)}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild look="accent"><Link to={`/lectures/${lecture.id}`}>افتح المحاضرة</Link></Button>
             <Button asChild look="onBrand"><Link to="/upload"><Plus aria-hidden />محاضرة جديدة</Link></Button>
@@ -87,7 +87,7 @@ function Welcome() {
       <div className={`${PAGE} flex items-center gap-8 py-10 sm:py-14 lg:gap-16`}>
         <div className="flex-1">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl">ارفع أول محاضرة</h1>
-          <p className="mt-3 max-w-[46ch] text-white/85">PDF أو PowerPoint أو Word أو صور. هتشوف كل صفحة وجنبها كل سطر اتقرا منها.</p>
+          <p className="mt-3 max-w-[46ch] text-white/85">PDF أو PowerPoint أو Word أو صور. هنشرحها سطر سطر بالمصري، ونعملها حوار تسمعه وامتحان.</p>
           <Button asChild look="accent" className="mt-7"><Link to="/upload"><Plus aria-hidden />محاضرة جديدة</Link></Button>
         </div>
         <LectureSheet lines={SHEET} className="hidden w-44 shrink-0 shadow-[12px_12px_0_#06383a] sm:block lg:w-56" />
@@ -108,7 +108,7 @@ function LectureList({ lectures }: { lectures: Lecture[] }) {
             <span>
               <span className="block font-semibold break-words"><bdi>{l.title}</bdi></span>
               {l.status === 'failed' && <span className="text-sm text-bad">{problemOf(l).why}</span>}
-              {l.status === 'ready' && <span className="text-sm text-muted">{countOf(l.unitCount)}</span>}
+              {l.status === 'ready' && <span className="text-sm text-muted">{countOf(l.unitCount)}، {studyText(l)}</span>}
               {l.status === 'reading' && <span className="mt-1 block max-w-60"><ProgressBar value={l.unitCount ? l.unitsDone / l.unitCount : 0} label={`قراية ${l.title}`} /></span>}
             </span>
           </Link>
