@@ -18,6 +18,8 @@ export interface Ai {
   readonly parallel: number;
   /** How many slides it can look at together without missing details. */
   readonly slidesAtOnce: number;
+  /** Whether it can find mistakes in an explanation. Asking one that cannot only wastes the student's time. */
+  readonly canReview: boolean;
   ask<T>(request: AiRequest<T>, signal?: AbortSignal): Promise<{ data: T; usage: Usage }>;
 }
 

@@ -79,7 +79,7 @@ export function Analyse({ lecture, run, onChange }: { lecture: Lecture; run?: Ru
       <ul className="mt-4 flex max-w-[60ch] list-disc flex-col gap-1.5 ps-5 text-white/90">
         <li>هيبص على {countOf(lecture.unitCount)}، بالكلام والرسومات والجداول.</li>
         <li>هيقسمها لأجزاء، ويشرح كل سطر بالمصري: يعني إيه، وليه، وإزاي.</li>
-        <li>هيراجع نفسه، ويقولك لو سطر فاته.</li>
+        <li>هيتأكد إن كل سطر اتشرح، ويقولك لو حاجة فاتته.</li>
         <li>وبعدها تعمل حوار بالصوت وامتحان على أي جزء.</li>
       </ul>
       {ready ? (

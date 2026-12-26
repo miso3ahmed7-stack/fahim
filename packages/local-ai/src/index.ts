@@ -86,6 +86,7 @@ export function localAi(folder: string, logs: string, catalog: Catalog = loadCat
     ai: {
       parallel: server.ai.parallel,
       slidesAtOnce: server.ai.slidesAtOnce,
+      canReview: server.ai.canReview,
       ask: async (request, signal) => { looked ??= await computer(); return server.ai.ask(request, signal); },
     } satisfies Ai as Ai,
     isReady,

@@ -9,7 +9,7 @@ import { AiError, readAnswer, twice, type Ai, type AiRequest, type Usage } from 
 /** Room for a long lecture's text and a long answer about it. */
 const CONTEXT = 49_152;
 const IDLE_SECONDS = 600; // gives the graphics card back to the student's other programs
-const START_LIMIT = 300_000; // the first start reads 15 GB from the disk
+const START_LIMIT = 900_000; // an old hard disk needs minutes to read 15 GB, and only for the first question
 const THINKING = { low: 0, medium: 0, high: 3000 };
 
 export interface ServerFiles { program: string; weights: string; vision: string; log: string }
@@ -30,7 +30,7 @@ export function modelServer(files: () => ServerFiles, name: string) {
     const port = await freePort();
     const key = randomBytes(24).toString('hex');
     // How much of the model fits on the graphics card is worked out by llama.cpp from the free memory, each time it starts.
-    const args = ['--model', weights, '--mmproj', vision, '--host', '127.0.0.1', '--port', String(port), '--ctx-size', String(CONTEXT), '--parallel', '1', '--fit', 'on', '--flash-attn', 'on', '--cache-type-k', 'q8_0', '--cache-type-v', 'q8_0', '--image-min-tokens', '280', '--image-max-tokens', '560', '--sleep-idle-seconds', String(IDLE_SECONDS), '--cache-ram', '2048', '--ctx-checkpoints', '8', '--no-ui', '--no-slots', '--offline', '--log-file', log];
+    const args = ['--model', weights, '--mmproj', vision, '--host', '127.0.0.1', '--port', String(port), '--ctx-size', String(CONTEXT), '--parallel', '1', '--fit', 'on', '--flash-attn', 'on', '--cache-type-k', 'q8_0', '--cache-type-v', 'q8_0', '--image-min-tokens', '280', '--image-max-tokens', '560', '--sleep-idle-seconds', String(IDLE_SECONDS), '--cache-ram', '2048', '--ctx-checkpoints', '8', '--checkpoint-min-step', '2048', '--no-ui', '--no-slots', '--offline', '--log-file', log];
     // The key travels as a setting, so other programs cannot read it from the command line.
     const started = spawn(program, args, { stdio: 'ignore', windowsHide: true, env: { ...process.env, LLAMA_API_KEY: key } });
     child = started;
@@ -113,7 +113,8 @@ export function modelServer(files: () => ServerFiles, name: string) {
     return { data: readAnswer(answer.text, request.schema), usage: answer.usage };
   }
 
-  const ai: Ai = { parallel: 1, slidesAtOnce: 4, ask: (request, signal) => twice(() => askOnce(request, signal)) };
+  // Gemma 4 26B was given its own draft with a wrong word in it, four different ways, and approved it every time (2026-12-26).
+  const ai: Ai = { parallel: 1, slidesAtOnce: 4, canReview: false, ask: (request, signal) => twice(() => askOnce(request, signal)) };
   return {
     ai,
     /** Words a second in the last long answer. Zero before the first one. */

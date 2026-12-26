@@ -51,7 +51,7 @@ export function settingsFile(file: string, local: LocalAi) {
       const s = await read();
       const output = size.slides * 350 + 5000 + size.lines * 420; // explanation, its review, and the thinking behind both
       if (s.provider === 'gemini') return { cost: null, minutes: null };
-      if (s.provider === 'local') return { cost: 0, minutes: Math.ceil((size.slides * 150 + 3000 + size.lines * 190) / ((await local.status()).speed || USUAL_SPEED) / 60 + size.pictures * 0.15) };
+      if (s.provider === 'local') return { cost: 0, minutes: Math.ceil((size.slides * 170 + 3000 + size.lines * 130) / ((await local.status()).speed || USUAL_SPEED) / 60 + size.pictures * 0.15) };
       const text = size.letters / 3;
       const parts = Math.max(1, Math.round(size.slides / 5));
       return { cost: claudeCost(s.claudeModel, { input: text * 2 + size.pictures * 1300 + 1500 * parts, written: text, cached: text * parts * 2, output }), minutes: null };

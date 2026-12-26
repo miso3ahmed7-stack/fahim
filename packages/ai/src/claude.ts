@@ -50,6 +50,7 @@ export function claude(apiKey: string, model: ClaudeModel, baseURL?: string): Ai
   return {
     parallel: 4,
     slidesAtOnce: 8,
+    canReview: true,
     ask: (request, signal) => twice(() => askOnce(request, signal)).catch(explain),
     check: () => client.models.retrieve(model).then(() => {}, explain),
   };

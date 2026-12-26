@@ -47,10 +47,10 @@ export function onlyNew(found: string[], lines: { text: string }[]): string[] {
 const Plan = z.object({
   sections: z.array(z.object({ title: z.string(), goal: z.string(), slides: z.array(z.number()) })),
   relations: z.array(z.object({ from: z.string(), verb: z.string(), to: z.string(), why: z.string(), origin: z.enum(['lecture', 'inferred']), line: z.string().nullable() })),
-  comparisons: z.array(z.object({ title: z.string(), items: z.array(z.string()), rows: z.array(z.object({ point: z.string(), values: z.array(z.string()) })), key: z.string() })),
+  comparisons: z.array(z.object({ title: z.string(), compared_things: z.array(z.string()), rows: z.array(z.object({ aspect: z.string(), values: z.array(z.string()) })), key: z.string() })),
   summary: z.array(z.string()),
 });
-export type Comparison = z.infer<typeof Plan>['comparisons'][number];
+export interface Comparison { title: string; items: string[]; rows: { point: string; values: string[] }[]; key: string }
 export interface LecturePlan { sections: { title: string; goal: string; slides: number[] }[]; relations: Relation[]; comparisons: Comparison[]; summary: string[] }
 
 /** Reads the lecture as one story: its parts, what causes what, what gets mixed up, and what to remember. */
@@ -68,7 +68,7 @@ ${concepts.map((c) => `- ${c.name} (${c.arabic}): ${c.meaning}`).join('\n')}
 اربط المحاضرة كلها ببعضها:
 - sections: قسّم السلايدات لأجزاء مذاكرة، كل جزء فكرة واحدة، من 2 لـ 7 سلايدات. كل سلايد يظهر في جزء واحد بس، ومتسيبش أي سلايد. title قصير، وgoal الطالب هيبقى قادر على إيه بعد الجزء ده.
 - relations: أهم 5 لـ 15 علاقة بين المفاهيم: سبب ونتيجة، نوع من، عكس، علاج لـ، وربط Anatomy بـPhysiology بـPathology بـPhysiotherapy. from وto أسماء مفاهيم، verb كلمة أو كلمتين زي «بيسبب» أو «بيعالج»، why السبب العلمي. لو العلاقة مكتوبة في المحاضرة origin تبقى lecture ومعاها رقم السطر في line، ولو إنت استنتجتها تبقى inferred وline تبقى null.
-- comparisons: جدول لكل حاجتين أو أكتر في المحاضرة ممكن يتلخبطوا أو ييجي عليهم سؤال «قارن»، لحد 5 جداول. values بنفس عدد items ونفس ترتيبهم. القيمة اللي المحاضرة مقالتهاش وإنت متأكد منها اكتب بعدها (*)، ولو مش متأكد اكتب —. key الفرق الأساسي في جملة. لو مفيش حاجة تستاهل سيبها فاضية.
+- comparisons: جدول لكل حاجتين أو أكتر في المحاضرة ممكن يتلخبطوا أو ييجي عليهم سؤال «قارن»، لحد 5 جداول. compared_things الحاجات نفسها، زي ["SUI", "UUI"]، ومش أوجه المقارنة. كل صف aspect فيه وجه مقارنة واحد زي Trigger، وvalues قيمة لكل حاجة بنفس ترتيب compared_things. القيمة اللي المحاضرة مقالتهاش وإنت متأكد منها اكتب بعدها (*)، ولو مش متأكد اكتب —. key الفرق الأساسي في جملة. لو مفيش حاجة تستاهل سيبها فاضية.
 - summary: الخلاصة اللي يراجع منها ليلة الامتحان، من 8 لـ 20 نقطة بالترتيب. كل تعريف ورقم وقايمة مهمة لازم تكون فيها. حط **نجمتين** حوالين المهم. من غير أي معلومة من بره المحاضرة.`,
       }],
     },
@@ -79,11 +79,20 @@ ${concepts.map((c) => `- ${c.name} (${c.arabic}): ${c.meaning}`).join('\n')}
     data: {
       sections: everySlideOnce(data.sections.length ? data.sections : [{ title, goal: '', slides: [] }], slides.map((s) => s.number)),
       relations: data.relations.map((r) => { const line = r.line ? (realLines([r.line], known)[0] ?? null) : null; return { ...r, line, origin: line ? r.origin : 'inferred' }; }),
-      comparisons: data.comparisons.filter((c) => c.items.length > 1 && c.rows.length && c.rows.every((r) => r.values.length === c.items.length)),
+      comparisons: data.comparisons.flatMap(tidyComparison),
       summary: data.summary,
     },
     usage,
   };
+}
+
+/** A table is only shown when every row has one value for each compared thing. Column names that do not fit are taken from a title such as "SUI vs UUI". */
+export function tidyComparison(c: z.infer<typeof Plan>['comparisons'][number]): Comparison[] {
+  const width = c.rows[0]?.values.length ?? 0;
+  if (width < 2 || c.rows.some((r) => r.values.length !== width)) return [];
+  const fromTitle = c.title.split(/\s+(?:vs\.?|versus|مقابل)\s+/i).map((t) => t.trim());
+  const items = c.compared_things.length === width ? c.compared_things : fromTitle;
+  return items.length === width ? [{ title: c.title, items, rows: c.rows.map((r) => ({ point: r.aspect, values: r.values })), key: c.key }] : [];
 }
 
 /** The promise is that nothing is skipped, so a slide the plan forgot joins the part before it, and a repeated one stays once. */

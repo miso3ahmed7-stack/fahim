@@ -66,6 +66,7 @@ export function ExplainTab({ lecture, study, onChange }: { lecture: LectureDetai
         ) : (
           <><p className="mb-4 text-muted">الجزء ده لسه بيتشرح.</p><LoadingLines lines={8} /></>
         )}
+        {section.explained && <p className="mt-6 max-w-[68ch] text-sm text-muted">الشرح ده كاتبه AI، وممكن يغلط في كلمة أو تفصيلة. لو حاجة شكلها غريب، السلايد وكلام الدكتور هما المرجع.</p>}
         <div className="mt-7 flex flex-wrap gap-3">
           {section.explained && <Button onClick={() => void finish()}><Check aria-hidden />{section.understood ? 'رجّعه لسه' : isLast ? 'فهمته' : 'فهمته، اللي بعده'}</Button>}
           {index > 0 && <Button look="quiet" onClick={() => go(index - 1)}><ChevronRight aria-hidden />السابق</Button>}

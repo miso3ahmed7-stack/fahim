@@ -15,5 +15,5 @@ export const showLines = (lines: Line[]) => lines.map((l) => `[${l.id}]${MARK[l.
 export const lectureText = (title: string, slides: Slide[]) =>
   `<lecture title="${title.replace(/["<>]/g, '')}">\nكل سطر قبله رقمه بين قوسين: رقم السلايد، وبعده رقم السطر.\n\n${slides.map((s) => `## سلايد ${s.number}\n${showLines(s.lines)}`).join('\n\n')}\n</lecture>`;
 
-/** Keeps only line numbers that really exist, once each. */
-export const realLines = (ids: string[], known: Set<string>) => [...new Set(ids.map((id) => id.replace(/[[\]\s]/g, '')))].filter((id) => known.has(id));
+/** Finds the line numbers in what a model wrote, such as "[4.2], 4.3", and keeps only those that really exist, once each. */
+export const realLines = (written: string[], known: Set<string>) => [...new Set(written.flatMap((text) => text.match(/\d+\.\d+/g) ?? []))].filter((id) => known.has(id));

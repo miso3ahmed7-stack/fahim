@@ -49,6 +49,7 @@ export function gemini(apiKey: string, host = HOST): Ai & { check(): Promise<voi
   return {
     parallel: 1,
     slidesAtOnce: 8,
+    canReview: true,
     ask: (request, signal) => twice(() => askOnce(request, signal)),
     async check() {
       const response = await fetch(`${host}/v1beta/models/${GEMINI_TEXT}`, { headers: { 'x-goog-api-key': apiKey } }).catch((error: Error) => { throw new AiError('offline', error.message); });

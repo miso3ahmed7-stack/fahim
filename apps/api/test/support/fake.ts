@@ -14,9 +14,9 @@ function answer(request: AiRequest<unknown>): unknown {
     const all = linesIn(request.context ?? '');
     const slides = [...(request.context ?? '').matchAll(/^## سلايد (\d+)$/gm)].map((m) => Number(m[1]));
     const sections = Array.from({ length: Math.ceil(slides.length / 3) }, (_, i) => ({ title: `جزء تجريبي ${i + 1}`, goal: 'يفهم الجزء ده', slides: slides.slice(i * 3, i * 3 + 3) }));
-    return { sections, relations: [{ from: 'Weak pelvic floor', verb: 'بيسبب', to: 'Leakage', why: 'سبب تجريبي', origin: 'lecture', line: all[0]?.id ?? null }], comparisons: [{ title: 'SUI و UUI', items: ['SUI', 'UUI'], rows: [{ point: 'Trigger', values: ['Cough', 'Urgency'] }], key: 'الفرق في السبب' }], summary: ['**خلاصة تجريبية** مش للمذاكرة'] };
+    return { sections, relations: [{ from: 'Weak pelvic floor', verb: 'بيسبب', to: 'Leakage', why: 'سبب تجريبي', origin: 'lecture', line: all[0]?.id ?? null }], comparisons: [{ title: 'SUI و UUI', compared_things: ['SUI', 'UUI'], rows: [{ aspect: 'Trigger', values: ['Cough', 'Urgency'] }], key: 'الفرق في السبب' }], summary: ['**خلاصة تجريبية** مش للمذاكرة'] };
   }
-  if (text.includes('fixes:')) return { fixes: [] };
+  if (text.includes('checks:')) return { checks: [] };
   if (text.includes('بودكاست')) return { turns: lines.flatMap((l, i) => [{ speaker: 'student', text: `طب يعني إيه ${l.text.slice(0, 60)}؟`, lines: [] }, { speaker: 'explainer', text: `ده كلام تجريبي بيشرح السطر رقم ${i + 1}: ${l.text}`, lines: [l.id] }]) };
   if (text.includes('اكتب امتحان')) {
     const [, mcq = '0', essay = '0'] = text.match(/بالظبط: (\d+) سؤال mcq و(\d+) سؤال essay/) ?? [];
@@ -34,6 +34,7 @@ function answer(request: AiRequest<unknown>): unknown {
 export const fakeAi: Ai = {
   parallel: 2,
   slidesAtOnce: 8,
+  canReview: true,
   async ask(request, signal) {
     await new Promise((resolve) => setTimeout(resolve, Number(process.env.FAKE_AI_DELAY ?? 5)));
     signal?.throwIfAborted();
